@@ -208,6 +208,7 @@
     if (heroRAF !== null) { cancelAnimationFrame(heroRAF); heroRAF = null; }
     if (from === null || from === to || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
       el.textContent = fmt(to);
+      lastHeroTotal = to;
       return;
     }
     var duration = 250, start = null;
@@ -215,7 +216,9 @@
       if (start === null) start = ts;
       var t = Math.min(1, (ts - start) / duration);
       var eased = 1 - Math.pow(1 - t, 3);   // cubic ease-out
-      el.textContent = fmt(Math.round(from + (to - from) * eased));
+      var current = Math.round(from + (to - from) * eased);
+      el.textContent = fmt(current);
+      lastHeroTotal = current;   // 每帧同步:自然结束时收敛到 to,被打断时停在最后画出的在途值
       heroRAF = t < 1 ? requestAnimationFrame(step) : null;
     }
     heroRAF = requestAnimationFrame(step);
@@ -253,9 +256,10 @@
     var comps = windowComps(p, tab);
     var heroTotal = sum(comps);
     document.getElementById('c-hero-label').textContent = heroLabel(tab);
+    // lastHeroTotal 由 animateHero 自己逐帧维护(含被打断时停在在途值);这里只需兜底
+    // "根本没走动画"的直出分支(初始渲染 animate=false,animateHero 未被调用)。
     if (animate) { animateHero(lastHeroTotal, heroTotal); }
-    else { document.getElementById('c-hero').textContent = fmt(heroTotal); }
-    lastHeroTotal = heroTotal;
+    else { document.getElementById('c-hero').textContent = fmt(heroTotal); lastHeroTotal = heroTotal; }
 
     var minis = document.getElementById('c-minis');
     minis.textContent = '';
