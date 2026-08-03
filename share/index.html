@@ -22,13 +22,20 @@
 .tw-card{background:#17181C;border:1px solid #2A2B31;border-radius:16px;padding:20px;color:#E8E8EA;
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .tw-mono{font-family:ui-monospace,'SF Mono',Menlo,monospace}
-.tw-brand{display:flex;align-items:center;gap:8px}
-.tw-logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#7C6CFF,#A78BFA);
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
-.tw-brand b{font-size:13px}
-.tw-date{margin-left:auto;font-size:11px;color:#7C7D85}
+.tw-date-row{display:flex;justify-content:flex-end}
+.tw-date{font-size:11px;color:#7C7D85}
 .tw-eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7C7D85;font-weight:600;margin:0 0 4px}
 .tw-hero{font-size:38px;font-weight:700;line-height:1.05;margin:14px 0 0}
+.tw-digit{position:relative;display:inline-block;overflow:hidden;height:1.05em;line-height:1.05em;vertical-align:top}
+.tw-digit-glyph{display:block}
+.tw-digit-fade{transition:opacity .2s ease-out}
+.tw-digit-fade.tw-digit-hidden{opacity:0}
+.tw-digit-roll-old,.tw-digit-roll-new{position:absolute;left:0;top:0;transition:transform .2s ease-out,opacity .2s ease-out}
+.tw-digit-roll-old{transform:translateY(0);opacity:1}
+.tw-digit-roll-new{transform:translateY(100%);opacity:0}
+.tw-digit-roll-old.tw-digit-roll-active{transform:translateY(-100%);opacity:0}
+.tw-digit-roll-new.tw-digit-roll-active{transform:translateY(0);opacity:1}
+.tw-attribution{font-size:11px;color:#7C7D85;margin:4px 0 0}
 .tw-tabs{display:flex;gap:2px;margin-top:14px;padding:2px;background:#101114;border:1px solid #24252B;border-radius:7px}
 .tw-tab{appearance:none;-webkit-appearance:none;flex:1;font:inherit;font-size:11px;font-weight:400;color:#7C7D85;
   background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 0;text-align:center;cursor:pointer;
@@ -42,6 +49,7 @@
 .tw-mini{flex:1;background:#1D1E24;border:1px solid #2A2B31;border-radius:8px;padding:8px 10px}
 .tw-mini b{display:block;font-size:14px;margin-top:2px}
 .tw-stack{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:6px}
+.tw-stack span{transition:flex-grow .15s ease-out}
 .tw-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#A0A1A8;margin-top:7px}
 .tw-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .tw-models{margin-top:14px;border-top:1px solid #24252B;padding-top:12px}
@@ -51,6 +59,9 @@
 .share-cta{max-width:420px;margin:0 auto 64px;padding:0 16px;text-align:center}
 .share-cta p{color:var(--muted,#A0A1A8);font-size:14px;margin:0 0 14px}
 #fallback{display:none}
+@media (prefers-reduced-motion: reduce){
+  .tw-stack span{transition:none}
+}
 </style>
 </head>
 <body>
@@ -69,7 +80,7 @@
   <!-- 有数据:JS 填充卡片 -->
   <div class="share-wrap" id="card" hidden>
     <div class="tw-card">
-      <div class="tw-brand"><span class="tw-logo">T</span><b>TokenWise</b><span class="tw-date" id="c-date"></span></div>
+      <div class="tw-date-row"><span class="tw-date" id="c-date"></span></div>
       <div class="tw-tabs" id="c-tabs" role="tablist">
         <button type="button" class="tw-tab" data-tab="t" role="tab" aria-selected="true">
           <span data-lang-block="en">Today</span><span data-lang-block="zh">今日</span>
@@ -83,6 +94,7 @@
       </div>
       <p class="tw-eyebrow" style="margin-top:16px" id="c-hero-label"></p>
       <div class="tw-hero tw-mono" id="c-hero"></div>
+      <p class="tw-attribution" id="c-attribution" hidden><span data-lang-block="en">From </span><span data-lang-block="zh">来自 </span><span id="c-attribution-name"></span></p>
       <p class="tw-eyebrow" style="margin-top:16px"><span data-lang-block="en">Last 7 days</span><span data-lang-block="zh">近 7 日</span></p>
       <div class="tw-bars" id="c-bars"></div>
       <div class="tw-minis" id="c-minis"></div>
@@ -99,8 +111,7 @@
   <!-- 无数据/解码失败:纯落地 fallback(spec §9:链接永不是报错页) -->
   <div class="share-wrap" id="fallback">
     <div class="tw-card" style="text-align:center">
-      <div class="tw-brand" style="justify-content:center"><span class="tw-logo">T</span><b>TokenWise</b></div>
-      <p style="color:#A0A1A8;font-size:14px;margin:16px 0 0">
+      <p style="color:#A0A1A8;font-size:14px;margin:0">
         <span data-lang-block="en">Track your AI coding token usage, right in your macOS menu bar.</span>
         <span data-lang-block="zh">在 macOS 菜单栏,实时掌握你的 AI 编码 token 用量。</span>
       </p>
@@ -192,41 +203,172 @@
   }
 
   // 全部 textContent,绝不 innerHTML(spec §9 防注入)。
-  // render() 只在页面加载时跑一次:日期、7 日趋势柱(与 tab 无关)、tab 按钮接线 + 初始 tab;
+  // render() 只在页面加载时跑一次:日期、署名、7 日趋势柱(与 tab 无关)、tab 按钮接线 + 初始 tab;
   // renderTab() 在初始渲染和每次切 tab 时都跑:hero 标签/数字、三张 mini 卡、来源占比、模型列表。
-  var lastHeroTotal = null;
-  var heroRAF = null;
-
   function prefersReducedMotion() {
     return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  // hero 数字 count-up 近似(app 端是 numericText 逐位滚动,网页用 rAF 补间近似):
-  // ~250ms ease-out,每帧用 fmt() 格式化写 textContent;reduce-motion 时跳过动画直接置终值。
-  function animateHero(from, to) {
+  // hero 数字逐位滚动(对齐 app 端 SwiftUI .contentTransition(.numericText)):
+  // 新旧格式化串右对齐逐位比对——未变字符位不动;变化字符位旧字符上移淡出+新字符下方移入(transform+opacity,.2s ease-out);
+  // 长度变化时新增/移除的字符位只做淡入/淡出。reduce-motion 或首次渲染(无旧值可比)时直接整体置换文本,零动画。
+  //
+  // heroCurrentText 记录"当前逻辑目标"而非现读 DOM textContent——滚动过程中同一列会同时存在新旧两个字符节点,
+  // 这时 el.textContent 会把两者都算进去(重复计入),不能拿来当下一次 diff 的旧态。每次调用都同步立即把
+  // heroCurrentText 更新为新目标,天然支持被打断:下一次调用直接拿它当旧态重新 diff,不需要另造一套"续动"
+  // 逻辑,快速连点也不会叠加动画或闪出空白。
+  var HERO_ROLL_MS = 200;                    // 与下方 CSS transition 时长(.2s)一致
+  var HERO_CLEANUP_MS = HERO_ROLL_MS + 40;   // 留余量,确保过渡视觉走完再拆 DOM
+  var heroCurrentText = null;
+  var heroTimers = [];
+
+  function heroClearTimers() {
+    heroTimers.forEach(function (id) { clearTimeout(id); });
+    heroTimers = [];
+  }
+
+  function heroSetPlain(el, text) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(document.createTextNode(text));
+    heroCurrentText = text;
+  }
+
+  function renderHero(newText, animate) {
     var el = document.getElementById('c-hero');
-    if (heroRAF !== null) { cancelAnimationFrame(heroRAF); heroRAF = null; }
-    if (from === null || from === to || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
-      el.textContent = fmt(to);
-      lastHeroTotal = to;
+    heroClearTimers();
+    if (!animate || heroCurrentText === null || prefersReducedMotion()) {
+      heroSetPlain(el, newText);
       return;
     }
-    var duration = 250, start = null;
-    function step(ts) {
-      if (start === null) start = ts;
-      var t = Math.min(1, (ts - start) / duration);
-      var eased = 1 - Math.pow(1 - t, 3);   // cubic ease-out
-      var current = Math.round(from + (to - from) * eased);
-      el.textContent = fmt(current);
-      lastHeroTotal = current;   // 每帧同步:自然结束时收敛到 to,被打断时停在最后画出的在途值
-      heroRAF = t < 1 ? requestAnimationFrame(step) : null;
+    var oldText = heroCurrentText;
+    heroCurrentText = newText;   // 同步置为新目标:打断时以此为"当前 DOM 字符"旧态重新 diff
+    if (oldText === newText) { heroSetPlain(el, newText); return; }
+
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var lo = oldText.length, ln = newText.length, maxLen = Math.max(lo, ln);
+    var toActivate = [];
+    var toCleanup = [];
+    for (var slot = 0; slot < maxLen; slot++) {
+      var dist = maxLen - 1 - slot;   // 与末位(右端)的距离——右对齐比对的关键
+      var oldChar = dist < lo ? oldText.charAt(lo - 1 - dist) : null;
+      var newChar = dist < ln ? newText.charAt(ln - 1 - dist) : null;
+      var col = document.createElement('span');
+      col.className = 'tw-digit';
+      if (newChar === null) {
+        // 变短:该位只剩旧字符,淡出后整列移除
+        var gOut = document.createElement('span');
+        gOut.className = 'tw-digit-glyph tw-digit-fade';
+        gOut.appendChild(document.createTextNode(oldChar));
+        col.appendChild(gOut);
+        toActivate.push({ type: 'hide', el: gOut });
+        toCleanup.push({ type: 'remove', col: col });
+      } else if (oldChar === null) {
+        // 变长:该位是新增字符,只做淡入
+        var gIn = document.createElement('span');
+        gIn.className = 'tw-digit-glyph tw-digit-fade tw-digit-hidden';
+        gIn.appendChild(document.createTextNode(newChar));
+        col.appendChild(gIn);
+        toActivate.push({ type: 'show', el: gIn });
+      } else if (oldChar === newChar) {
+        // 未变:原样展示,不参与任何过渡
+        var gStatic = document.createElement('span');
+        gStatic.className = 'tw-digit-glyph';
+        gStatic.appendChild(document.createTextNode(newChar));
+        col.appendChild(gStatic);
+      } else {
+        // 变化:旧字符上移淡出、新字符下方移入
+        var rOld = document.createElement('span');
+        rOld.className = 'tw-digit-glyph tw-digit-roll-old';
+        rOld.appendChild(document.createTextNode(oldChar));
+        var rNew = document.createElement('span');
+        rNew.className = 'tw-digit-glyph tw-digit-roll-new';
+        rNew.appendChild(document.createTextNode(newChar));
+        col.appendChild(rOld);
+        col.appendChild(rNew);
+        toActivate.push({ type: 'roll', a: rOld, b: rNew });
+        toCleanup.push({ type: 'settle', col: col, ch: newChar });
+      }
+      el.appendChild(col);
     }
-    heroRAF = requestAnimationFrame(step);
+    // 下一 tick 才切到目标态,让浏览器先画出初始态,过渡才会真正播放(同一 tick 里改两次样式浏览器只认最终值)。
+    heroTimers.push(window.setTimeout(function () {
+      toActivate.forEach(function (item) {
+        if (item.type === 'show') item.el.classList.remove('tw-digit-hidden');
+        else if (item.type === 'hide') item.el.classList.add('tw-digit-hidden');
+        else { item.a.classList.add('tw-digit-roll-active'); item.b.classList.add('tw-digit-roll-active'); }
+      });
+    }, 0));
+    // 过渡结束后拆掉过渡期间才需要的节点,只留下最终该显示的单个字符节点(避免残留 + textContent 重复计入)。
+    heroTimers.push(window.setTimeout(function () {
+      toCleanup.forEach(function (item) {
+        if (item.type === 'remove') {
+          if (item.col.parentNode) item.col.parentNode.removeChild(item.col);
+        } else {
+          while (item.col.firstChild) item.col.removeChild(item.col.firstChild);
+          var settled = document.createElement('span');
+          settled.className = 'tw-digit-glyph';
+          settled.appendChild(document.createTextNode(item.ch));
+          item.col.appendChild(settled);
+        }
+      });
+    }, HERO_CLEANUP_MS));
+  }
+
+  // 来源占比条(round-4:对齐 app 端 withAnimation(.easeOut(0.15)) 宽度平滑过渡)。
+  // 同一来源集合(数量+每位 id 都一致)切换时复用既有 <span> 元素只改 flexGrow,交给 CSS transition 播放;
+  // 集合变了(数量或名字变化)才整条重建——重建不做动画,可接受。图例文本直接重建,不参与动画。
+  function renderSourceStack(sources) {
+    var stack = document.getElementById('c-stack');
+    var legend = document.getElementById('c-legend');
+    var srcSum = sources.reduce(function (a, s) { return a + s[1]; }, 0);
+    var newIds = sources.map(function (s) { return s[0]; });
+    var existing = Array.prototype.slice.call(stack.children);
+    var existingIds = existing.map(function (e) { return e.getAttribute('data-source'); });
+    var canReuse = srcSum > 0 && existing.length === newIds.length &&
+      existingIds.every(function (id, i) { return id === newIds[i]; });
+
+    if (canReuse) {
+      sources.forEach(function (s, i) { existing[i].style.flexGrow = String(s[1]); });
+    } else {
+      stack.textContent = '';
+      if (srcSum > 0) {
+        sources.forEach(function (s, i) {
+          var seg = document.createElement('span');
+          seg.setAttribute('data-source', s[0]);
+          seg.style.flexGrow = String(s[1]); seg.style.background = CAT[i % CAT.length];
+          stack.appendChild(seg);
+        });
+      }
+    }
+
+    legend.textContent = '';
+    if (srcSum > 0) {
+      sources.forEach(function (s, i) {
+        var li = document.createElement('span');
+        var dot = document.createElement('span'); dot.className = 'tw-dot'; dot.style.background = CAT[i % CAT.length];
+        li.appendChild(dot);
+        li.appendChild(document.createTextNode(
+          (SOURCE_NAMES[s[0]] || s[0]) + ' ' + Math.round(s[1] / srcSum * 100) + '%'));
+        legend.appendChild(li);
+      });
+    }
+  }
+
+  // 署名(payload.by,round-4 新增可选字段):存在且为非空 string 才显示,否则整行隐藏,不 fallback 成别的文案。
+  // 40 字符截显是防御性兜底——app 端已经截过 40,这里假设 payload 可能来自手工构造/未来改动,不完全信任。
+  function renderAttribution(p) {
+    var row = document.getElementById('c-attribution');
+    var nameEl = document.getElementById('c-attribution-name');
+    var valid = typeof p.by === 'string' && p.by.trim().length > 0;
+    if (!valid) { row.hidden = true; nameEl.textContent = ''; return; }
+    nameEl.textContent = p.by.trim().slice(0, 40);
+    row.hidden = false;
   }
 
   function render(p) {
     document.getElementById('card').hidden = false;
     document.getElementById('c-date').textContent = p.d;
+    renderAttribution(p);
 
     var bars = document.getElementById('c-bars');
     var maxV = Math.max.apply(null, p.tr.concat([1]));
@@ -256,10 +398,7 @@
     var comps = windowComps(p, tab);
     var heroTotal = sum(comps);
     document.getElementById('c-hero-label').textContent = heroLabel(tab);
-    // lastHeroTotal 由 animateHero 自己逐帧维护(含被打断时停在在途值);这里只需兜底
-    // "根本没走动画"的直出分支(初始渲染 animate=false,animateHero 未被调用)。
-    if (animate) { animateHero(lastHeroTotal, heroTotal); }
-    else { document.getElementById('c-hero').textContent = fmt(heroTotal); lastHeroTotal = heroTotal; }
+    renderHero(fmt(heroTotal), animate);
 
     var minis = document.getElementById('c-minis');
     minis.textContent = '';
@@ -275,25 +414,7 @@
         d.appendChild(l); d.appendChild(v); minis.appendChild(d);
       });
 
-    var stack = document.getElementById('c-stack');
-    var legend = document.getElementById('c-legend');
-    stack.textContent = '';
-    legend.textContent = '';
-    var sources = p.src[tab] || [];
-    var srcSum = sources.reduce(function (a, s) { return a + s[1]; }, 0);
-    if (srcSum > 0) {
-      sources.forEach(function (s, i) {
-        var seg = document.createElement('span');
-        seg.style.flexGrow = String(s[1]); seg.style.background = CAT[i % CAT.length];
-        stack.appendChild(seg);
-        var li = document.createElement('span');
-        var dot = document.createElement('span'); dot.className = 'tw-dot'; dot.style.background = CAT[i % CAT.length];
-        li.appendChild(dot);
-        li.appendChild(document.createTextNode(
-          (SOURCE_NAMES[s[0]] || s[0]) + ' ' + Math.round(s[1] / srcSum * 100) + '%'));
-        legend.appendChild(li);
-      });
-    }
+    renderSourceStack(p.src[tab] || []);
 
     var modelsWrap = document.getElementById('c-models-wrap');
     var ul = document.getElementById('c-models');
