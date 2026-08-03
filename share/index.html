@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-lang="en"
+  data-title-en="My AI coding usage — TokenWise"
+  data-title-zh="我的 AI 编码用量 — TokenWise">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI coding usage — TokenWise</title>
+<meta name="description" content="A usage card shared from TokenWise — the macOS menu-bar tracker for Claude Code, Codex, OpenCode & Gemini token usage.">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TokenWise – AI Usage">
+<meta property="og:description" content="Track token usage across Claude Code, Codex, OpenCode & Gemini, right in your macOS menu bar.">
+<meta property="og:url" content="https://glzlaohuai.github.io/tokenwise-site/share/">
+<meta property="og:image" content="https://glzlaohuai.github.io/tokenwise-site/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/styles.css">
+<script>try{var l=localStorage.getItem('tw-lang');if(l==='en'||l==='zh'){var e=document.documentElement;e.setAttribute('data-lang',l);e.setAttribute('lang',l==='zh'?'zh-CN':'en');var t=e.getAttribute(l==='zh'?'data-title-zh':'data-title-en');if(t)document.title=t;}}catch(e){}</script>
+<style>
+/* 分享卡(自包含,色值=app Theme dark) */
+.share-wrap{max-width:420px;margin:48px auto 24px;padding:0 16px}
+.tw-card{background:#17181C;border:1px solid #2A2B31;border-radius:16px;padding:20px;color:#E8E8EA;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.tw-mono{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.tw-brand{display:flex;align-items:center;gap:8px}
+.tw-logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#7C6CFF,#A78BFA);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.tw-brand b{font-size:13px}
+.tw-date{margin-left:auto;font-size:11px;color:#7C7D85}
+.tw-eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7C7D85;font-weight:600;margin:0 0 4px}
+.tw-hero{font-size:38px;font-weight:700;line-height:1.05;margin:14px 0 0}
+.tw-delta{display:inline-block;font-size:10px;color:#4ADE80;background:rgba(74,222,128,.12);
+  border-radius:99px;padding:2px 8px;font-weight:600;vertical-align:middle;margin-left:8px}
+.tw-bars{display:flex;align-items:flex-end;gap:5px;height:64px;margin-top:14px}
+.tw-bars i{flex:1;background:#26272E;border-radius:3px 3px 0 0;min-height:3px}
+.tw-bars i.hot{background:linear-gradient(180deg,#A78BFA,#7C6CFF)}
+.tw-minis{display:flex;gap:8px;margin-top:14px}
+.tw-mini{flex:1;background:#1D1E24;border:1px solid #2A2B31;border-radius:8px;padding:8px 10px}
+.tw-mini b{display:block;font-size:14px;margin-top:2px}
+.tw-stack{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:6px}
+.tw-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#A0A1A8;margin-top:7px}
+.tw-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tw-models{margin-top:14px;border-top:1px solid #24252B;padding-top:12px}
+.tw-models li{display:flex;justify-content:space-between;font-size:11px;color:#A0A1A8;padding:3px 0;list-style:none}
+.tw-models li b{color:#E8E8EA}
+.tw-models ul{margin:0;padding:0}
+.share-cta{max-width:420px;margin:0 auto 64px;padding:0 16px;text-align:center}
+.share-cta p{color:var(--muted,#A0A1A8);font-size:14px;margin:0 0 14px}
+#fallback{display:none}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="container">
+  <a class="brand" href="../"><img src="../assets/icon.png" alt="TokenWise">TokenWise</a>
+  <div class="nav-links">
+    <div class="langsw" role="group" aria-label="Language / 语言">
+      <button type="button" class="lang-en" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" class="lang-zh" data-set-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</div></nav>
+
+<main>
+  <!-- 有数据:JS 填充卡片 -->
+  <div class="share-wrap" id="card" hidden>
+    <div class="tw-card">
+      <div class="tw-brand"><span class="tw-logo">T</span><b>TokenWise</b><span class="tw-date" id="c-date"></span></div>
+      <p class="tw-eyebrow" style="margin-top:16px" id="c-hero-label"></p>
+      <div class="tw-hero tw-mono"><span id="c-hero"></span><span class="tw-delta" id="c-delta" hidden></span></div>
+      <p class="tw-eyebrow" style="margin-top:16px"><span data-lang-block="en">Last 7 days</span><span data-lang-block="zh">近 7 日</span></p>
+      <div class="tw-bars" id="c-bars"></div>
+      <div class="tw-minis" id="c-minis"></div>
+      <p class="tw-eyebrow" style="margin-top:14px"><span data-lang-block="en">By source</span><span data-lang-block="zh">按来源</span></p>
+      <div class="tw-stack" id="c-stack"></div>
+      <div class="tw-legend" id="c-legend"></div>
+      <div class="tw-models" id="c-models-wrap" hidden>
+        <p class="tw-eyebrow"><span data-lang-block="en">Top models</span><span data-lang-block="zh">模型 Top</span></p>
+        <ul id="c-models"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 无数据/解码失败:纯落地 fallback(spec §9:链接永不是报错页) -->
+  <div class="share-wrap" id="fallback">
+    <div class="tw-card" style="text-align:center">
+      <div class="tw-brand" style="justify-content:center"><span class="tw-logo">T</span><b>TokenWise</b></div>
+      <p style="color:#A0A1A8;font-size:14px;margin:16px 0 0">
+        <span data-lang-block="en">Track your AI coding token usage, right in your macOS menu bar.</span>
+        <span data-lang-block="zh">在 macOS 菜单栏,实时掌握你的 AI 编码 token 用量。</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="share-cta">
+    <p>
+      <span data-lang-block="en">Track your AI coding usage — TokenWise for macOS.</span>
+      <span data-lang-block="zh">追踪你的 AI 编码用量 — TokenWise for macOS。</span>
+    </p>
+    <a class="btn btn-appstore" href="https://apps.apple.com/app/tokenwise-ai-usage/id6791952329?mt=12">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.9c.02 2.3 2.02 3.06 2.04 3.07-.02.05-.32 1.1-1.06 2.18-.64.94-1.31 1.87-2.35 1.89-1.03.02-1.36-.61-2.54-.61-1.18 0-1.55.59-2.52.63-1.01.04-1.78-1.01-2.42-1.95-1.32-1.9-2.33-5.38-.97-7.73.67-1.17 1.87-1.91 3.17-1.93.99-.02 1.93.67 2.54.67.6 0 1.75-.83 2.95-.71.5.02 1.91.2 2.81 1.52-.07.05-1.68.98-1.66 2.93M14.44 6.03c.54-.65.9-1.56.8-2.46-.78.03-1.72.52-2.28 1.17-.5.57-.94 1.5-.82 2.38.87.07 1.76-.44 2.3-1.09"/></svg>
+      <span data-lang-block="en">Download on the Mac App Store</span><span data-lang-block="zh">在 Mac App Store 下载</span>
+    </a>
+  </div>
+</main>
+
+<footer class="footer"><div class="container">
+  <span class="brand">© 2026 hiimobapps</span>
+  <div class="links">
+    <a href="../privacy.html"><span data-lang-block="en">Privacy</span><span data-lang-block="zh">隐私</span></a>
+    <a href="../support.html"><span data-lang-block="en">Support</span><span data-lang-block="zh">支持</span></a>
+  </div>
+</div></footer>
+
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  // === 与 app 端契约(SharePayload v1 / ShareSourceName / Theme cat 色) ===
+  var CAT = ['#7C6CFF', '#3FB6C4', '#E0A34E', '#4FB477'];
+  var SOURCE_NAMES = { 'claude-code': 'Claude Code', 'codex': 'Codex', 'opencode': 'opencode',
+                       'kimi-code': 'Kimi Code', 'gemini': 'Gemini' };
+  var zh = function () { return document.documentElement.getAttribute('data-lang') === 'zh'; };
+
+  // app 端 tokenText 同逻辑(B/M/k/原值)
+  function fmt(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+    return String(n);
+  }
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  // app 端 TokenBreakdown.cacheHitRate 同公式:cacheRead/(input+cacheWrite+cacheRead);分母 0 → '—'
+  function hitRate(c) {
+    var d = c[0] + c[2] + c[3];
+    return d > 0 ? Math.round(c[3] / d * 100) + '%' : '—';
+  }
+
+  function decodeFragment() {
+    var m = location.hash.match(/^#v1=([A-Za-z0-9_-]+)$/);
+    if (!m || typeof DecompressionStream === 'undefined') return Promise.resolve(null);
+    try {
+      var b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Response(stream).text().then(function (json) {
+        var p = JSON.parse(json);
+        if (p.v !== 1 || !Array.isArray(p.t) || p.t.length !== 4 ||
+            !Array.isArray(p.tr) || p.tr.length !== 7 ||
+            !Array.isArray(p.src) || !Array.isArray(p.mdl)) return null;
+        return p;
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+
+  function heroOf(p) {
+    if (p.h === 'w') return { comps: p.w, prev: p.p[1] };
+    if (p.h === 'm') return { comps: p.m, prev: p.p[2] };
+    return { comps: p.t, prev: p.p[0] };
+  }
+  function heroLabel(h) {
+    if (h === 'w') return zh() ? '本周 Tokens' : "This Week's Tokens";
+    if (h === 'm') return zh() ? '本月 Tokens' : "This Month's Tokens";
+    return zh() ? '今日 Tokens' : "Today's Tokens";
+  }
+  function vsLabel(h) {
+    if (h === 'w') return zh() ? 'vs 上周' : 'vs last week';
+    if (h === 'm') return zh() ? 'vs 上月' : 'vs last month';
+    return zh() ? 'vs 昨日' : 'vs yesterday';
+  }
+
+  // 全部 textContent,绝不 innerHTML(spec §9 防注入)
+  function render(p) {
+    document.getElementById('card').hidden = false;
+    document.getElementById('c-date').textContent = p.d;
+
+    var hero = heroOf(p);
+    var heroTotal = sum(hero.comps);
+    document.getElementById('c-hero-label').textContent = heroLabel(p.h);
+    document.getElementById('c-hero').textContent = fmt(heroTotal);
+
+    var delta = document.getElementById('c-delta');
+    if (hero.prev > 0 && heroTotal !== hero.prev) {
+      var pct = Math.round((heroTotal - hero.prev) / hero.prev * 100);
+      delta.textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% ' + vsLabel(p.h);
+      delta.hidden = false;
+    }
+
+    var bars = document.getElementById('c-bars');
+    var maxV = Math.max.apply(null, p.tr.concat([1]));
+    p.tr.forEach(function (v, i) {
+      var b = document.createElement('i');
+      b.style.height = Math.max(4, Math.round(v / maxV * 100)) + '%';
+      if (i === p.tr.length - 1) b.className = 'hot';
+      bars.appendChild(b);
+    });
+
+    var minis = document.getElementById('c-minis');
+    var windows = [[zh() ? '今日' : 'Today', sum(p.t)], [zh() ? '本周' : 'Week', sum(p.w)], [zh() ? '本月' : 'Month', sum(p.m)]];
+    var skip = p.h === 'w' ? 1 : p.h === 'm' ? 2 : 0;
+    windows.filter(function (_, i) { return i !== skip; })
+      .concat([[zh() ? '缓存命中' : 'Cache hits', null]])
+      .forEach(function (item) {
+        var d = document.createElement('div'); d.className = 'tw-mini';
+        var l = document.createElement('span'); l.className = 'tw-eyebrow'; l.textContent = item[0];
+        var v = document.createElement('b'); v.className = 'tw-mono';
+        v.textContent = item[1] === null ? hitRate(hero.comps) : fmt(item[1]);
+        d.appendChild(l); d.appendChild(v); minis.appendChild(d);
+      });
+
+    var srcSum = p.src.reduce(function (a, s) { return a + s[1]; }, 0);
+    if (srcSum > 0) {
+      var stack = document.getElementById('c-stack');
+      var legend = document.getElementById('c-legend');
+      p.src.forEach(function (s, i) {
+        var seg = document.createElement('span');
+        seg.style.flexGrow = String(s[1]); seg.style.background = CAT[i % CAT.length];
+        stack.appendChild(seg);
+        var li = document.createElement('span');
+        var dot = document.createElement('span'); dot.className = 'tw-dot'; dot.style.background = CAT[i % CAT.length];
+        li.appendChild(dot);
+        li.appendChild(document.createTextNode(
+          (SOURCE_NAMES[s[0]] || s[0]) + ' ' + Math.round(s[1] / srcSum * 100) + '%'));
+        legend.appendChild(li);
+      });
+    }
+
+    if (p.mdl.length > 0) {
+      document.getElementById('c-models-wrap').hidden = false;
+      var ul = document.getElementById('c-models');
+      p.mdl.forEach(function (m) {
+        var li = document.createElement('li');
+        var name = document.createElement('span');
+        name.textContent = m[0] === '?' ? (zh() ? '未知模型' : 'Unknown model') : m[0];
+        var val = document.createElement('b'); val.className = 'tw-mono'; val.textContent = fmt(m[1]);
+        li.appendChild(name); li.appendChild(val); ul.appendChild(li);
+      });
+    }
+  }
+
+  decodeFragment().then(function (p) {
+    if (!p) { document.getElementById('fallback').style.display = 'block'; return; }
+    // payload.l 提示初始语言;用户在本站手选过语言(localStorage)则尊重其选择
+    try {
+      if (!localStorage.getItem('tw-lang') && (p.l === 'zh' || p.l === 'en')) {
+        document.documentElement.setAttribute('data-lang', p.l);
+        document.documentElement.setAttribute('lang', p.l === 'zh' ? 'zh-CN' : 'en');
+      }
+    } catch (e) {}
+    render(p);
+  });
+})();
+</script>
+</body>
+</html>
