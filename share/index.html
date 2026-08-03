@@ -149,7 +149,10 @@
         var p = JSON.parse(json);
         if (p.v !== 1 || !Array.isArray(p.t) || p.t.length !== 4 ||
             !Array.isArray(p.tr) || p.tr.length !== 7 ||
-            !Array.isArray(p.src) || !Array.isArray(p.mdl)) return null;
+            !Array.isArray(p.src) || !Array.isArray(p.mdl) ||
+            !Array.isArray(p.w) || p.w.length !== 4 ||
+            !Array.isArray(p.m) || p.m.length !== 4 ||
+            !Array.isArray(p.p) || p.p.length < 3) return null;
         return p;
       }).catch(function () { return null; });
     } catch (e) { return Promise.resolve(null); }
@@ -247,9 +250,19 @@
       if (!localStorage.getItem('tw-lang') && (p.l === 'zh' || p.l === 'en')) {
         document.documentElement.setAttribute('data-lang', p.l);
         document.documentElement.setAttribute('lang', p.l === 'zh' ? 'zh-CN' : 'en');
+        var title = document.documentElement.getAttribute(p.l === 'zh' ? 'data-title-zh' : 'data-title-en');
+        if (title) document.title = title;
+        var langBtns = document.querySelectorAll('[data-set-lang]');
+        for (var i = 0; i < langBtns.length; i++)
+          langBtns[i].setAttribute('aria-pressed', langBtns[i].getAttribute('data-set-lang') === p.l ? 'true' : 'false');
       }
     } catch (e) {}
-    render(p);
+    try {
+      render(p);
+    } catch (e) {
+      document.getElementById('card').hidden = true;
+      document.getElementById('fallback').style.display = 'block';
+    }
   });
 })();
 </script>
