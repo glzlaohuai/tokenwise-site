@@ -29,8 +29,12 @@
 .tw-date{margin-left:auto;font-size:11px;color:#7C7D85}
 .tw-eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7C7D85;font-weight:600;margin:0 0 4px}
 .tw-hero{font-size:38px;font-weight:700;line-height:1.05;margin:14px 0 0}
-.tw-delta{display:inline-block;font-size:10px;color:#4ADE80;background:rgba(74,222,128,.12);
-  border-radius:99px;padding:2px 8px;font-weight:600;vertical-align:middle;margin-left:8px}
+.tw-tabs{display:flex;gap:2px;margin-top:14px;padding:2px;background:#101114;border:1px solid #24252B;border-radius:7px}
+.tw-tab{appearance:none;-webkit-appearance:none;flex:1;font:inherit;font-size:11px;font-weight:400;color:#7C7D85;
+  background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 0;text-align:center;cursor:pointer;
+  transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
+.tw-tab[aria-selected="true"]{background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.35);color:#C4B5FD;font-weight:600}
+.tw-tab:focus-visible{outline:2px solid #7C6CFF;outline-offset:1px}
 .tw-bars{display:flex;align-items:flex-end;gap:5px;height:64px;margin-top:14px}
 .tw-bars i{flex:1;background:#26272E;border-radius:3px 3px 0 0;min-height:3px}
 .tw-bars i.hot{background:linear-gradient(180deg,#A78BFA,#7C6CFF)}
@@ -66,8 +70,19 @@
   <div class="share-wrap" id="card" hidden>
     <div class="tw-card">
       <div class="tw-brand"><span class="tw-logo">T</span><b>TokenWise</b><span class="tw-date" id="c-date"></span></div>
+      <div class="tw-tabs" id="c-tabs" role="tablist">
+        <button type="button" class="tw-tab" data-tab="t" role="tab" aria-selected="true">
+          <span data-lang-block="en">Today</span><span data-lang-block="zh">今日</span>
+        </button>
+        <button type="button" class="tw-tab" data-tab="w" role="tab" aria-selected="false">
+          <span data-lang-block="en">This Week</span><span data-lang-block="zh">本周</span>
+        </button>
+        <button type="button" class="tw-tab" data-tab="m" role="tab" aria-selected="false">
+          <span data-lang-block="en">This Month</span><span data-lang-block="zh">本月</span>
+        </button>
+      </div>
       <p class="tw-eyebrow" style="margin-top:16px" id="c-hero-label"></p>
-      <div class="tw-hero tw-mono"><span id="c-hero"></span><span class="tw-delta" id="c-delta" hidden></span></div>
+      <div class="tw-hero tw-mono" id="c-hero"></div>
       <p class="tw-eyebrow" style="margin-top:16px"><span data-lang-block="en">Last 7 days</span><span data-lang-block="zh">近 7 日</span></p>
       <div class="tw-bars" id="c-bars"></div>
       <div class="tw-minis" id="c-minis"></div>
@@ -136,6 +151,12 @@
     return d > 0 ? Math.round(c[3] / d * 100) + '%' : '—';
   }
 
+  // src/mdl(round-3):按窗口拆分的字典,键固定 "t"/"w"/"m";每个键(若存在)必须是数组。
+  function isWindowDict(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
+    return ['t', 'w', 'm'].every(function (k) { return !(k in o) || Array.isArray(o[k]); });
+  }
+
   function decodeFragment() {
     var m = location.hash.match(/^#v1=([A-Za-z0-9_-]+)$/);
     if (!m || typeof DecompressionStream === 'undefined') return Promise.resolve(null);
@@ -147,49 +168,62 @@
       var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
       return new Response(stream).text().then(function (json) {
         var p = JSON.parse(json);
-        if (p.v !== 1 || !Array.isArray(p.t) || p.t.length !== 4 ||
-            !Array.isArray(p.tr) || p.tr.length !== 7 ||
-            !Array.isArray(p.src) || !Array.isArray(p.mdl) ||
+        if (p.v !== 1 ||
+            !Array.isArray(p.t) || p.t.length !== 4 ||
             !Array.isArray(p.w) || p.w.length !== 4 ||
             !Array.isArray(p.m) || p.m.length !== 4 ||
-            !Array.isArray(p.p) || p.p.length < 3) return null;
+            !Array.isArray(p.tr) || p.tr.length !== 7 ||
+            !isWindowDict(p.src) || !isWindowDict(p.mdl)) return null;
         return p;
       }).catch(function () { return null; });
     } catch (e) { return Promise.resolve(null); }
   }
 
-  function heroOf(p) {
-    if (p.h === 'w') return { comps: p.w, prev: p.p[1] };
-    if (p.h === 'm') return { comps: p.m, prev: p.p[2] };
-    return { comps: p.t, prev: p.p[0] };
+  // p.t/p.w/p.m 键名与 SharePeriod.rawValue("t"/"w"/"m")一致,tab 即窗口键。
+  function windowComps(p, tab) {
+    if (tab === 'w') return p.w;
+    if (tab === 'm') return p.m;
+    return p.t;
   }
-  function heroLabel(h) {
-    if (h === 'w') return zh() ? '本周 Tokens' : "This Week's Tokens";
-    if (h === 'm') return zh() ? '本月 Tokens' : "This Month's Tokens";
-    return zh() ? '今日 Tokens' : "Today's Tokens";
-  }
-  function vsLabel(h) {
-    if (h === 'w') return zh() ? 'vs 上周' : 'vs last week';
-    if (h === 'm') return zh() ? 'vs 上月' : 'vs last month';
-    return zh() ? 'vs 昨日' : 'vs yesterday';
+  function heroLabel(tab) {
+    if (tab === 'w') return zh() ? '本周 Token' : "This Week's Tokens";
+    if (tab === 'm') return zh() ? '本月 Token' : "This Month's Tokens";
+    return zh() ? '今日 Token' : "Today's Tokens";
   }
 
-  // 全部 textContent,绝不 innerHTML(spec §9 防注入)
+  // 全部 textContent,绝不 innerHTML(spec §9 防注入)。
+  // render() 只在页面加载时跑一次:日期、7 日趋势柱(与 tab 无关)、tab 按钮接线 + 初始 tab;
+  // renderTab() 在初始渲染和每次切 tab 时都跑:hero 标签/数字、三张 mini 卡、来源占比、模型列表。
+  var lastHeroTotal = null;
+  var heroRAF = null;
+
+  function prefersReducedMotion() {
+    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // hero 数字 count-up 近似(app 端是 numericText 逐位滚动,网页用 rAF 补间近似):
+  // ~250ms ease-out,每帧用 fmt() 格式化写 textContent;reduce-motion 时跳过动画直接置终值。
+  function animateHero(from, to) {
+    var el = document.getElementById('c-hero');
+    if (heroRAF !== null) { cancelAnimationFrame(heroRAF); heroRAF = null; }
+    if (from === null || from === to || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+      el.textContent = fmt(to);
+      return;
+    }
+    var duration = 250, start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / duration);
+      var eased = 1 - Math.pow(1 - t, 3);   // cubic ease-out
+      el.textContent = fmt(Math.round(from + (to - from) * eased));
+      heroRAF = t < 1 ? requestAnimationFrame(step) : null;
+    }
+    heroRAF = requestAnimationFrame(step);
+  }
+
   function render(p) {
     document.getElementById('card').hidden = false;
     document.getElementById('c-date').textContent = p.d;
-
-    var hero = heroOf(p);
-    var heroTotal = sum(hero.comps);
-    document.getElementById('c-hero-label').textContent = heroLabel(p.h);
-    document.getElementById('c-hero').textContent = fmt(heroTotal);
-
-    var delta = document.getElementById('c-delta');
-    if (hero.prev > 0 && heroTotal !== hero.prev) {
-      var pct = Math.round((heroTotal - hero.prev) / hero.prev * 100);
-      delta.textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% ' + vsLabel(p.h);
-      delta.hidden = false;
-    }
 
     var bars = document.getElementById('c-bars');
     var maxV = Math.max.apply(null, p.tr.concat([1]));
@@ -200,24 +234,51 @@
       bars.appendChild(b);
     });
 
+    var initialTab = (p.h === 't' || p.h === 'w' || p.h === 'm') ? p.h : 't';
+    var tabs = document.querySelectorAll('#c-tabs .tw-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var btn = tabs[i];
+      btn.setAttribute('aria-selected', btn.getAttribute('data-tab') === initialTab ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        if (this.getAttribute('aria-selected') === 'true') return;
+        for (var j = 0; j < tabs.length; j++) tabs[j].setAttribute('aria-selected', 'false');
+        this.setAttribute('aria-selected', 'true');
+        renderTab(p, this.getAttribute('data-tab'), true);
+      });
+    }
+    renderTab(p, initialTab, false);
+  }
+
+  function renderTab(p, tab, animate) {
+    var comps = windowComps(p, tab);
+    var heroTotal = sum(comps);
+    document.getElementById('c-hero-label').textContent = heroLabel(tab);
+    if (animate) { animateHero(lastHeroTotal, heroTotal); }
+    else { document.getElementById('c-hero').textContent = fmt(heroTotal); }
+    lastHeroTotal = heroTotal;
+
     var minis = document.getElementById('c-minis');
+    minis.textContent = '';
     var windows = [[zh() ? '今日' : 'Today', sum(p.t)], [zh() ? '本周' : 'Week', sum(p.w)], [zh() ? '本月' : 'Month', sum(p.m)]];
-    var skip = p.h === 'w' ? 1 : p.h === 'm' ? 2 : 0;
+    var skip = tab === 'w' ? 1 : tab === 'm' ? 2 : 0;
     windows.filter(function (_, i) { return i !== skip; })
       .concat([[zh() ? '缓存命中' : 'Cache hits', null]])
       .forEach(function (item) {
         var d = document.createElement('div'); d.className = 'tw-mini';
         var l = document.createElement('span'); l.className = 'tw-eyebrow'; l.textContent = item[0];
         var v = document.createElement('b'); v.className = 'tw-mono';
-        v.textContent = item[1] === null ? hitRate(hero.comps) : fmt(item[1]);
+        v.textContent = item[1] === null ? hitRate(comps) : fmt(item[1]);
         d.appendChild(l); d.appendChild(v); minis.appendChild(d);
       });
 
-    var srcSum = p.src.reduce(function (a, s) { return a + s[1]; }, 0);
+    var stack = document.getElementById('c-stack');
+    var legend = document.getElementById('c-legend');
+    stack.textContent = '';
+    legend.textContent = '';
+    var sources = p.src[tab] || [];
+    var srcSum = sources.reduce(function (a, s) { return a + s[1]; }, 0);
     if (srcSum > 0) {
-      var stack = document.getElementById('c-stack');
-      var legend = document.getElementById('c-legend');
-      p.src.forEach(function (s, i) {
+      sources.forEach(function (s, i) {
         var seg = document.createElement('span');
         seg.style.flexGrow = String(s[1]); seg.style.background = CAT[i % CAT.length];
         stack.appendChild(seg);
@@ -230,16 +291,21 @@
       });
     }
 
-    if (p.mdl.length > 0) {
-      document.getElementById('c-models-wrap').hidden = false;
-      var ul = document.getElementById('c-models');
-      p.mdl.forEach(function (m) {
+    var modelsWrap = document.getElementById('c-models-wrap');
+    var ul = document.getElementById('c-models');
+    ul.textContent = '';
+    var models = p.mdl[tab] || [];
+    if (models.length > 0) {
+      modelsWrap.hidden = false;
+      models.forEach(function (m) {
         var li = document.createElement('li');
         var name = document.createElement('span');
         name.textContent = m[0] === '?' ? (zh() ? '未知模型' : 'Unknown model') : m[0];
         var val = document.createElement('b'); val.className = 'tw-mono'; val.textContent = fmt(m[1]);
         li.appendChild(name); li.appendChild(val); ul.appendChild(li);
       });
+    } else {
+      modelsWrap.hidden = true;
     }
   }
 
