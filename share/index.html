@@ -22,7 +22,7 @@
 .tw-card{background:#17181C;border:1px solid #2A2B31;border-radius:16px;padding:20px;color:#E8E8EA;
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .tw-mono{font-family:ui-monospace,'SF Mono',Menlo,monospace}
-.tw-date-row{display:flex;justify-content:flex-end}
+.tw-date-row{display:flex;justify-content:space-between;align-items:baseline}
 .tw-date{font-size:11px;color:#7C7D85}
 .tw-eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7C7D85;font-weight:600;margin:0 0 4px}
 .tw-hero{font-size:38px;font-weight:700;line-height:1.05;margin:14px 0 0}
@@ -35,16 +35,21 @@
 .tw-digit-roll-new{transform:translateY(100%);opacity:0}
 .tw-digit-roll-old.tw-digit-roll-active{transform:translateY(-100%);opacity:0}
 .tw-digit-roll-new.tw-digit-roll-active{transform:translateY(0);opacity:1}
-.tw-attribution{font-size:11px;color:#7C7D85;margin:4px 0 0}
+.tw-attribution{font-size:11px;color:#7C7D85;margin:0}
 .tw-tabs{display:flex;gap:2px;margin-top:14px;padding:2px;background:#101114;border:1px solid #24252B;border-radius:7px}
 .tw-tab{appearance:none;-webkit-appearance:none;flex:1;font:inherit;font-size:11px;font-weight:400;color:#7C7D85;
   background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 0;text-align:center;cursor:pointer;
   transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
 .tw-tab[aria-selected="true"]{background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.35);color:#C4B5FD;font-weight:600}
 .tw-tab:focus-visible{outline:2px solid #7C6CFF;outline-offset:1px}
-.tw-bars{display:flex;align-items:flex-end;gap:5px;height:64px;margin-top:14px}
-.tw-bars i{flex:1;background:#26272E;border-radius:3px 3px 0 0;min-height:3px}
+.tw-bars{display:flex;align-items:flex-end;gap:5px;height:64px;margin-top:14px;overflow:visible}
+.tw-bars i{position:relative;flex:1;background:#26272E;border-radius:3px 3px 0 0;min-height:3px}
 .tw-bars i.hot{background:linear-gradient(180deg,#A78BFA,#7C6CFF)}
+.tw-bar-label{position:absolute;left:50%;bottom:100%;margin-bottom:4px;transform:translate(-50%,4px);
+  font-size:10px;font-family:ui-monospace,'SF Mono',Menlo,monospace;color:#E8E8EA;
+  background:rgba(16,17,20,.85);padding:1px 5px;border-radius:4px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .15s ease-out,transform .15s ease-out}
+.tw-bars i:hover .tw-bar-label{opacity:1;transform:translate(-50%,0)}
 .tw-minis{display:flex;gap:8px;margin-top:14px}
 .tw-mini{flex:1;background:#1D1E24;border:1px solid #2A2B31;border-radius:8px;padding:8px 10px}
 .tw-mini b{display:block;font-size:14px;margin-top:2px}
@@ -52,15 +57,22 @@
 .tw-stack span{transition:flex-grow .15s ease-out}
 .tw-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#A0A1A8;margin-top:7px}
 .tw-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:middle}
-.tw-models{margin-top:14px;border-top:1px solid #24252B;padding-top:12px}
+.tw-models{margin-top:14px;border-top:1px solid #24252B;padding-top:12px;overflow:hidden;
+  transition:height .2s ease-out,margin-top .2s ease-out,padding-top .2s ease-out,border-top-color .2s ease-out}
+.tw-models.tw-collapsed{height:0;margin-top:0;padding-top:0;border-top-color:transparent}
 .tw-models li{display:flex;justify-content:space-between;font-size:11px;color:#A0A1A8;padding:3px 0;list-style:none}
 .tw-models li b{color:#E8E8EA}
 .tw-models ul{margin:0;padding:0}
+.tw-row-fade{opacity:0;transition:opacity .15s ease-out}
+.tw-row-fade.tw-visible{opacity:1}
 .share-cta{max-width:420px;margin:0 auto 64px;padding:0 16px;text-align:center}
 .share-cta p{color:var(--muted,#A0A1A8);font-size:14px;margin:0 0 14px}
 #fallback{display:none}
 @media (prefers-reduced-motion: reduce){
   .tw-stack span{transition:none}
+  .tw-models{transition:none}
+  .tw-row-fade{transition:none}
+  .tw-bar-label{transition:none}
 }
 </style>
 </head>
@@ -80,7 +92,10 @@
   <!-- 有数据:JS 填充卡片 -->
   <div class="share-wrap" id="card" hidden>
     <div class="tw-card">
-      <div class="tw-date-row"><span class="tw-date" id="c-date"></span></div>
+      <div class="tw-date-row">
+        <p class="tw-attribution" id="c-attribution"><span id="c-attribution-inner" hidden><span data-lang-block="en">From </span><span data-lang-block="zh">来自 </span><span id="c-attribution-name"></span></span></p>
+        <span class="tw-date" id="c-date"></span>
+      </div>
       <div class="tw-tabs" id="c-tabs" role="tablist">
         <button type="button" class="tw-tab" data-tab="t" role="tab" aria-selected="true">
           <span data-lang-block="en">Today</span><span data-lang-block="zh">今日</span>
@@ -94,14 +109,13 @@
       </div>
       <p class="tw-eyebrow" style="margin-top:16px" id="c-hero-label"></p>
       <div class="tw-hero tw-mono" id="c-hero"></div>
-      <p class="tw-attribution" id="c-attribution" hidden><span data-lang-block="en">From </span><span data-lang-block="zh">来自 </span><span id="c-attribution-name"></span></p>
       <p class="tw-eyebrow" style="margin-top:16px"><span data-lang-block="en">Last 7 days</span><span data-lang-block="zh">近 7 日</span></p>
       <div class="tw-bars" id="c-bars"></div>
       <div class="tw-minis" id="c-minis"></div>
       <p class="tw-eyebrow" style="margin-top:14px"><span data-lang-block="en">By source</span><span data-lang-block="zh">按来源</span></p>
       <div class="tw-stack" id="c-stack"></div>
       <div class="tw-legend" id="c-legend"></div>
-      <div class="tw-models" id="c-models-wrap" hidden>
+      <div class="tw-models tw-collapsed" id="c-models-wrap">
         <p class="tw-eyebrow"><span data-lang-block="en">Top models</span><span data-lang-block="zh">模型 Top</span></p>
         <ul id="c-models"></ul>
       </div>
@@ -209,6 +223,20 @@
     return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  // round-5:统一的"下一帧"调度器,供 hero 数字滚动 / 模型列表高度过渡共用。
+  // 双 requestAnimationFrame(而非 setTimeout(fn,0)):第一帧 rAF 只是确认这一帧确实发生过一次布局/绘制机会,
+  // 第二帧 rAF 回调触发时浏览器保证已经把上一帧的初始态提交、有机会真正绘制过一次——这时再切终态 class/style,
+  // CSS transition 才会真正播放。setTimeout(fn,0) 只是任务队列定时器,不和渲染管线绑定,曾在真实浏览器里
+  // 观察到它跟 append 操作被合并进同一次样式计算、过渡整体不可见(round-5 回归根因;jsdom 不跑真实渲染
+  // 管线,结构断言照样全绿,看不出这个问题)。没有 requestAnimationFrame 的环境(如未开 pretendToBeVisual
+  // 的 jsdom)用 setTimeout(fn,16) 兜底,不影响结构性断言。
+  function nextFrame(cb) {
+    var raf = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : function (fn) { return window.setTimeout(fn, 16); };
+    raf(function () { raf(cb); });
+  }
+
   // hero 数字逐位滚动(对齐 app 端 SwiftUI .contentTransition(.numericText)):
   // 新旧格式化串右对齐逐位比对——未变字符位不动;变化字符位旧字符上移淡出+新字符下方移入(transform+opacity,.2s ease-out);
   // 长度变化时新增/移除的字符位只做淡入/淡出。reduce-motion 或首次渲染(无旧值可比)时直接整体置换文本,零动画。
@@ -217,15 +245,13 @@
   // 这时 el.textContent 会把两者都算进去(重复计入),不能拿来当下一次 diff 的旧态。每次调用都同步立即把
   // heroCurrentText 更新为新目标,天然支持被打断:下一次调用直接拿它当旧态重新 diff,不需要另造一套"续动"
   // 逻辑,快速连点也不会叠加动画或闪出空白。
+  var NEXT_FRAME_BUFFER_MS = 50;             // 覆盖 nextFrame 双 rAF 造成的"过渡真正开始"延后(通常 1~2 帧≈16~33ms,取余量);hero 与模型列表高度过渡共用
   var HERO_ROLL_MS = 200;                    // 与下方 CSS transition 时长(.2s)一致
-  var HERO_CLEANUP_MS = HERO_ROLL_MS + 40;   // 留余量,确保过渡视觉走完再拆 DOM
+  var HERO_CLEANUP_MS = HERO_ROLL_MS + NEXT_FRAME_BUFFER_MS + 40;   // 动效时长 + 启动缓冲 + 收尾余量,留足过渡视觉走完再拆 DOM
   var heroCurrentText = null;
-  var heroTimers = [];
-
-  function heroClearTimers() {
-    heroTimers.forEach(function (id) { clearTimeout(id); });
-    heroTimers = [];
-  }
+  var heroToken = 0;   // 世代号:每次 renderHero 调用自增,晚到的 nextFrame/setTimeout 回调比对发现过期就自行放弃——
+                        // 取代逐个 clearTimeout:双 rAF 排的是 requestAnimationFrame 的 id,clearTimeout 取消不掉,
+                        // 世代号比对不关心调度原语是什么,天然兼容。
 
   function heroSetPlain(el, text) {
     while (el.firstChild) el.removeChild(el.firstChild);
@@ -235,7 +261,7 @@
 
   function renderHero(newText, animate) {
     var el = document.getElementById('c-hero');
-    heroClearTimers();
+    var token = ++heroToken;
     if (!animate || heroCurrentText === null || prefersReducedMotion()) {
       heroSetPlain(el, newText);
       return;
@@ -290,16 +316,22 @@
       }
       el.appendChild(col);
     }
-    // 下一 tick 才切到目标态,让浏览器先画出初始态,过渡才会真正播放(同一 tick 里改两次样式浏览器只认最终值)。
-    heroTimers.push(window.setTimeout(function () {
+
+    // 强制 reflow:把刚 append 的初始态(旧字位置/opacity)先提交进渲染树一次——不这样做的话,下面 nextFrame
+    // 里切终态 class 有可能和这个初始态被浏览器合并进同一次样式计算,尤其是初始态类不改变盒子尺寸(这里只有
+    // transform/opacity)时更容易被合并,过渡因此不触发(round-5 真实浏览器回归的根因)。
+    void el.offsetHeight;
+    nextFrame(function () {
+      if (token !== heroToken) return;
       toActivate.forEach(function (item) {
         if (item.type === 'show') item.el.classList.remove('tw-digit-hidden');
         else if (item.type === 'hide') item.el.classList.add('tw-digit-hidden');
         else { item.a.classList.add('tw-digit-roll-active'); item.b.classList.add('tw-digit-roll-active'); }
       });
-    }, 0));
+    });
     // 过渡结束后拆掉过渡期间才需要的节点,只留下最终该显示的单个字符节点(避免残留 + textContent 重复计入)。
-    heroTimers.push(window.setTimeout(function () {
+    window.setTimeout(function () {
+      if (token !== heroToken) return;
       toCleanup.forEach(function (item) {
         if (item.type === 'remove') {
           if (item.col.parentNode) item.col.parentNode.removeChild(item.col);
@@ -311,7 +343,7 @@
           item.col.appendChild(settled);
         }
       });
-    }, HERO_CLEANUP_MS));
+    }, HERO_CLEANUP_MS);
   }
 
   // 来源占比条(round-4:对齐 app 端 withAnimation(.easeOut(0.15)) 宽度平滑过渡)。
@@ -354,15 +386,85 @@
     }
   }
 
-  // 署名(payload.by,round-4 新增可选字段):存在且为非空 string 才显示,否则整行隐藏,不 fallback 成别的文案。
+  // round-5:模型 Top 列表——不同窗口(t/w/m)模型数不同,切 tab 时整块高度会突变造成页面抖动。
+  // 用"读旧高度 → 重建内容 → 读新高度 → 从旧高 px 过渡到新高 px → 收尾交还 auto"的经典 accordion 手法,
+  // 空↔非空(原来的 hidden 显隐)统一走同一条路径,用 .tw-collapsed 类表示"收起"态而不是 hidden 属性
+  // (hidden 会变成 display:none,没法参与过渡)。行内容(<li>)本身额外叠一层 opacity 淡入。
+  function buildModelRows(ul, models, withFade) {
+    ul.textContent = '';
+    models.forEach(function (m) {
+      var li = document.createElement('li');
+      if (withFade) li.className = 'tw-row-fade';
+      var name = document.createElement('span');
+      name.textContent = m[0] === '?' ? (zh() ? '未知模型' : 'Unknown model') : m[0];
+      var val = document.createElement('b'); val.className = 'tw-mono'; val.textContent = fmt(m[1]);
+      li.appendChild(name); li.appendChild(val); ul.appendChild(li);
+    });
+  }
+
+  var modelsToken = 0;
+  var MODELS_HEIGHT_MS = 200;               // 与下方 CSS transition 时长(.2s)一致
+  var MODELS_CLEANUP_MS = MODELS_HEIGHT_MS + NEXT_FRAME_BUFFER_MS + 40;
+
+  function renderModels(models, animate) {
+    var wrap = document.getElementById('c-models-wrap');
+    var ul = document.getElementById('c-models');
+    var willCollapse = models.length === 0;
+    var token = ++modelsToken;
+
+    if (!animate || prefersReducedMotion()) {
+      // 首次渲染 / 无障碍偏好:直接同步定终态,不建立任何过渡(与 renderHero 的 !animate 分支同一约定)。
+      buildModelRows(ul, models, false);
+      wrap.style.height = '';
+      wrap.classList.toggle('tw-collapsed', willCollapse);
+      return;
+    }
+
+    var wasCollapsed = wrap.classList.contains('tw-collapsed');
+    var oldHeight = wrap.offsetHeight;   // 读当前实际渲染高度——即使上一次过渡还没走完也准确(读到的是活动插值中的当前值),天然兼容被打断
+
+    buildModelRows(ul, models, true);
+
+    // 只为量出"展开态"的目标高度而短暂摘掉/还原 collapsed 类——这两步之间没有让出线程(没有 rAF/setTimeout/
+    // await),浏览器不会为这个中间态单独画一帧,用户看不到闪烁。真正的 class 切换挪到下面 nextFrame 回调里
+    // 跟高度一起翻,确保 margin/padding/border-color 这几条过渡和 height 同一帧起步,不会先动一半再动一半。
+    var newHeight;
+    if (willCollapse) {
+      newHeight = 0;
+    } else {
+      if (wasCollapsed) wrap.classList.remove('tw-collapsed');
+      newHeight = wrap.scrollHeight;
+      if (wasCollapsed) wrap.classList.add('tw-collapsed');
+    }
+
+    wrap.style.height = oldHeight + 'px';
+    void wrap.offsetHeight;   // 强制 reflow,把"起点"提交进渲染树(与 hero 数字滚动同一根因修法,同时也覆盖了新 <li> 行 opacity:0 的起点)
+    nextFrame(function () {
+      if (token !== modelsToken) return;
+      wrap.style.height = newHeight + 'px';
+      wrap.classList.toggle('tw-collapsed', willCollapse);
+      var rows = ul.querySelectorAll('.tw-row-fade');
+      for (var i = 0; i < rows.length; i++) rows[i].classList.add('tw-visible');
+    });
+
+    window.setTimeout(function () {
+      if (token !== modelsToken) return;
+      wrap.style.height = '';   // 交还给 CSS(展开态回 auto;收起态由 .tw-collapsed 的 height:0 接管)
+    }, MODELS_CLEANUP_MS);
+  }
+
+  // 署名(payload.by,round-4 新增可选字段,round-5 挪到卡片顶行与日期同行、最左):存在且为非空 string 才展示,
+  // 否则内层整段隐藏(外层 <p> 始终保留、不用 hidden/display:none)——外层是 .tw-date-row 的 flex 子项,必须
+  // 一直"在场"才能让 justify-content:space-between 稳定地把日期钉在最右;真正控制"左侧有没有字"的是内层
+  // #c-attribution-inner,它隐藏时没有任何文本节点,渲染宽度为 0,视觉上就是"左侧空"。
   // 40 字符截显是防御性兜底——app 端已经截过 40,这里假设 payload 可能来自手工构造/未来改动,不完全信任。
   function renderAttribution(p) {
-    var row = document.getElementById('c-attribution');
+    var inner = document.getElementById('c-attribution-inner');
     var nameEl = document.getElementById('c-attribution-name');
     var valid = typeof p.by === 'string' && p.by.trim().length > 0;
-    if (!valid) { row.hidden = true; nameEl.textContent = ''; return; }
+    if (!valid) { inner.hidden = true; nameEl.textContent = ''; return; }
     nameEl.textContent = p.by.trim().slice(0, 40);
-    row.hidden = false;
+    inner.hidden = false;
   }
 
   function render(p) {
@@ -376,6 +478,14 @@
       var b = document.createElement('i');
       b.style.height = Math.max(4, Math.round(v / maxV * 100)) + '%';
       if (i === p.tr.length - 1) b.className = 'hot';
+      // round-5:hover 柱顶数字——标签常驻 DOM(默认 opacity:0),纯靠 CSS :hover 选择器显隐,
+      // 零 JS 时序坑(不需要 rAF/reflow 那一套)。aria-hidden 是因为数值已经能从柱高/无障碍角度
+      // 通过别的途径获取,这里只是视觉细节,不重复念给屏幕阅读器。
+      var label = document.createElement('span');
+      label.className = 'tw-bar-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = fmt(v);
+      b.appendChild(label);
       bars.appendChild(b);
     });
 
@@ -416,22 +526,7 @@
 
     renderSourceStack(p.src[tab] || []);
 
-    var modelsWrap = document.getElementById('c-models-wrap');
-    var ul = document.getElementById('c-models');
-    ul.textContent = '';
-    var models = p.mdl[tab] || [];
-    if (models.length > 0) {
-      modelsWrap.hidden = false;
-      models.forEach(function (m) {
-        var li = document.createElement('li');
-        var name = document.createElement('span');
-        name.textContent = m[0] === '?' ? (zh() ? '未知模型' : 'Unknown model') : m[0];
-        var val = document.createElement('b'); val.className = 'tw-mono'; val.textContent = fmt(m[1]);
-        li.appendChild(name); li.appendChild(val); ul.appendChild(li);
-      });
-    } else {
-      modelsWrap.hidden = true;
-    }
+    renderModels(p.mdl[tab] || [], animate);
   }
 
   decodeFragment().then(function (p) {
