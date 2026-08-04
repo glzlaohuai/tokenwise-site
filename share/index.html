@@ -26,15 +26,17 @@
 .tw-date{font-size:11px;color:#7C7D85}
 .tw-eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7C7D85;font-weight:600;margin:0 0 4px}
 .tw-hero{font-size:38px;font-weight:700;line-height:1.05;margin:14px 0 0}
+/* hero 数字动效对齐 app 端 .contentTransition(.numericText(value:)) + .animation(.default):
+   数字位走里程表滚动(.tw-digit-strip,滚过中间数字),非数字字符位做方向感知的滑入滑出
+   (.tw-digit-roll-*,起止 transform/opacity 由 JS 按数值增减方向内联设置),
+   时长/缓动对齐 SwiftUI .default 弹簧手感(~0.5s,平滑无回弹)。 */
 .tw-digit{position:relative;display:inline-block;overflow:hidden;height:1.05em;line-height:1.05em;vertical-align:top}
 .tw-digit-glyph{display:block}
-.tw-digit-fade{transition:opacity .2s ease-out}
+.tw-digit-fade{transition:opacity .5s cubic-bezier(.32,.72,0,1)}
 .tw-digit-fade.tw-digit-hidden{opacity:0}
-.tw-digit-roll-old,.tw-digit-roll-new{position:absolute;left:0;top:0;transition:transform .2s ease-out,opacity .2s ease-out}
-.tw-digit-roll-old{transform:translateY(0);opacity:1}
-.tw-digit-roll-new{transform:translateY(100%);opacity:0}
-.tw-digit-roll-old.tw-digit-roll-active{transform:translateY(-100%);opacity:0}
-.tw-digit-roll-new.tw-digit-roll-active{transform:translateY(0);opacity:1}
+.tw-digit-roll-old{position:absolute;left:0;top:0;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1)}
+.tw-digit-roll-new{display:block;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1)}
+.tw-digit-strip{display:block;transition:transform .5s cubic-bezier(.32,.72,0,1)}
 .tw-attribution{font-size:11px;color:#7C7D85;margin:0}
 .tw-tabs{display:flex;gap:2px;margin-top:14px;padding:2px;background:#101114;border:1px solid #24252B;border-radius:7px}
 .tw-tab{appearance:none;-webkit-appearance:none;flex:1;font:inherit;font-size:11px;font-weight:400;color:#7C7D85;
@@ -50,6 +52,9 @@
   background:rgba(16,17,20,.85);padding:1px 5px;border-radius:4px;white-space:nowrap;
   opacity:0;pointer-events:none;transition:opacity .15s ease-out,transform .15s ease-out}
 .tw-bars i:hover .tw-bar-label{opacity:1;transform:translate(-50%,0)}
+/* 柱下日期标签(对齐 app 端 ShareCardView 趋势块:M/d、textTertiary、与柱同间距逐柱居中) */
+.tw-bar-dates{display:flex;gap:5px;margin-top:5px}
+.tw-bar-dates span{flex:1;min-width:0;text-align:center;font-size:8px;line-height:1.2;color:#7C7D85}
 .tw-minis{display:flex;gap:8px;margin-top:14px}
 .tw-mini{flex:1;background:#1D1E24;border:1px solid #2A2B31;border-radius:8px;padding:8px 10px}
 .tw-mini b{display:block;font-size:14px;margin-top:2px}
@@ -111,6 +116,7 @@
       <div class="tw-hero tw-mono" id="c-hero"></div>
       <p class="tw-eyebrow" style="margin-top:16px"><span data-lang-block="en">Last 7 days</span><span data-lang-block="zh">近 7 日</span></p>
       <div class="tw-bars" id="c-bars"></div>
+      <div class="tw-bar-dates" id="c-bar-dates"></div>
       <div class="tw-minis" id="c-minis"></div>
       <p class="tw-eyebrow" style="margin-top:14px"><span data-lang-block="en">By source</span><span data-lang-block="zh">按来源</span></p>
       <div class="tw-stack" id="c-stack"></div>
@@ -237,38 +243,50 @@
     raf(function () { raf(cb); });
   }
 
-  // hero 数字逐位滚动(对齐 app 端 SwiftUI .contentTransition(.numericText)):
-  // 新旧格式化串右对齐逐位比对——未变字符位不动;变化字符位旧字符上移淡出+新字符下方移入(transform+opacity,.2s ease-out);
-  // 长度变化时新增/移除的字符位只做淡入/淡出。reduce-motion 或首次渲染(无旧值可比)时直接整体置换文本,零动画。
+  // hero 数字逐位滚动(对齐 app 端 SwiftUI .contentTransition(.numericText(value:)) + .animation(.default)):
+  // 新旧格式化串右对齐逐位比对——
+  //   · 未变字符位:原样静态展示,不参与过渡;
+  //   · 数字→数字:里程表滚动——列内竖排数字条从旧数字滚到新数字、途经全部中间数字(取模 10 环绕,
+  //     与 numericText(value:) 的计数语义一致);数值增大向上滚(新数字自下方滚入)、减小向下滚;
+  //   · 非数字字符变化(如 k→M):旧字符顺数值变化方向滑出淡出、新字符自另一侧滑入;
+  //   · 长度变化时新增/移除的字符位只做淡入/淡出。
+  // 滚动方向由 renderTab 传入的前后数值比较得出;时长/缓动(.5s cubic-bezier(.32,.72,0,1))对齐
+  // SwiftUI .default 弹簧手感。reduce-motion 或首次渲染(无旧值可比)时直接整体置换文本,零动画。
   //
-  // heroCurrentText 记录"当前逻辑目标"而非现读 DOM textContent——滚动过程中同一列会同时存在新旧两个字符节点,
-  // 这时 el.textContent 会把两者都算进去(重复计入),不能拿来当下一次 diff 的旧态。每次调用都同步立即把
-  // heroCurrentText 更新为新目标,天然支持被打断:下一次调用直接拿它当旧态重新 diff,不需要另造一套"续动"
-  // 逻辑,快速连点也不会叠加动画或闪出空白。
+  // heroCurrentText 记录"当前逻辑目标"而非现读 DOM textContent——滚动过程中同一列会同时存在多个字符节点
+  // (里程表列甚至含一整排数字),这时 el.textContent 会把它们都算进去(重复计入),不能拿来当下一次 diff 的旧态。
+  // 每次调用都同步立即把 heroCurrentText/heroCurrentValue 更新为新目标,天然支持被打断:下一次调用直接拿它当
+  // 旧态重新 diff,不需要另造一套"续动"逻辑,快速连点也不会叠加动画或闪出空白。
   var NEXT_FRAME_BUFFER_MS = 50;             // 覆盖 nextFrame 双 rAF 造成的"过渡真正开始"延后(通常 1~2 帧≈16~33ms,取余量);hero 与模型列表高度过渡共用
-  var HERO_ROLL_MS = 200;                    // 与下方 CSS transition 时长(.2s)一致
+  var HERO_ROLL_MS = 500;                    // 与上方 CSS transition 时长(.5s)一致
   var HERO_CLEANUP_MS = HERO_ROLL_MS + NEXT_FRAME_BUFFER_MS + 40;   // 动效时长 + 启动缓冲 + 收尾余量,留足过渡视觉走完再拆 DOM
   var heroCurrentText = null;
+  var heroCurrentValue = 0;   // 与 heroCurrentText 对应的数值,仅用于判定滚动方向(增大向上/减小向下)
   var heroToken = 0;   // 世代号:每次 renderHero 调用自增,晚到的 nextFrame/setTimeout 回调比对发现过期就自行放弃——
                         // 取代逐个 clearTimeout:双 rAF 排的是 requestAnimationFrame 的 id,clearTimeout 取消不掉,
                         // 世代号比对不关心调度原语是什么,天然兼容。
 
-  function heroSetPlain(el, text) {
+  function heroSetPlain(el, text, value) {
     while (el.firstChild) el.removeChild(el.firstChild);
     el.appendChild(document.createTextNode(text));
     heroCurrentText = text;
+    heroCurrentValue = value;
   }
 
-  function renderHero(newText, animate) {
+  function isDigitChar(ch) { return ch >= '0' && ch <= '9'; }
+
+  function renderHero(newText, newValue, animate) {
     var el = document.getElementById('c-hero');
     var token = ++heroToken;
     if (!animate || heroCurrentText === null || prefersReducedMotion()) {
-      heroSetPlain(el, newText);
+      heroSetPlain(el, newText, newValue);
       return;
     }
     var oldText = heroCurrentText;
-    heroCurrentText = newText;   // 同步置为新目标:打断时以此为"当前 DOM 字符"旧态重新 diff
-    if (oldText === newText) { heroSetPlain(el, newText); return; }
+    var rollUp = newValue >= heroCurrentValue;   // 里程表方向:值增大向上滚、减小向下滚
+    heroCurrentText = newText;     // 同步置为新目标:打断时以此为"当前 DOM 字符"旧态重新 diff
+    heroCurrentValue = newValue;
+    if (oldText === newText) { heroSetPlain(el, newText, newValue); return; }
 
     while (el.firstChild) el.removeChild(el.firstChild);
     var lo = oldText.length, ln = newText.length, maxLen = Math.max(lo, ln);
@@ -301,24 +319,46 @@
         gStatic.className = 'tw-digit-glyph';
         gStatic.appendChild(document.createTextNode(newChar));
         col.appendChild(gStatic);
+      } else if (isDigitChar(oldChar) && isDigitChar(newChar)) {
+        // 数字→数字:里程表列。strip 内 glyph 顶→底为递增序列(oldChar≠newChar 保证 steps≥1):
+        //   上滚(值增大):[old,…,new],初始 translateY(0) 显示 old,目标 -steps×1.05em 显示 new,列上移;
+        //   下滚(值减小):[new,…,old],初始 -steps×1.05em 显示 old,目标 0 显示 new,列下移。
+        var od = oldChar.charCodeAt(0) - 48, nd = newChar.charCodeAt(0) - 48;
+        var steps = rollUp ? (nd - od + 10) % 10 : (od - nd + 10) % 10;
+        var strip = document.createElement('span');
+        strip.className = 'tw-digit-strip';
+        for (var k = 0; k <= steps; k++) {
+          var g = document.createElement('span');
+          g.className = 'tw-digit-glyph';
+          g.appendChild(document.createTextNode(String((rollUp ? od + k : nd + k) % 10)));
+          strip.appendChild(g);
+        }
+        if (!rollUp) strip.style.transform = 'translateY(' + (-steps * 1.05) + 'em)';
+        col.appendChild(strip);
+        toActivate.push({ type: 'strip', el: strip, y: rollUp ? -steps * 1.05 : 0 });
+        toCleanup.push({ type: 'settle', col: col, ch: newChar });
       } else {
-        // 变化:旧字符上移淡出、新字符下方移入
+        // 非数字字符变化(如 k→M):旧字符顺数值变化方向滑出淡出、新字符自另一侧滑入。
+        // rNew 留在文档流内撑起列宽(rOld 绝对定位叠于其上)——两者皆绝对定位会让列宽塌成 0,
+        // 被 overflow:hidden 全裁掉(旧实现的真实浏览器缺陷)。
         var rOld = document.createElement('span');
         rOld.className = 'tw-digit-glyph tw-digit-roll-old';
         rOld.appendChild(document.createTextNode(oldChar));
         var rNew = document.createElement('span');
         rNew.className = 'tw-digit-glyph tw-digit-roll-new';
         rNew.appendChild(document.createTextNode(newChar));
+        rNew.style.transform = rollUp ? 'translateY(100%)' : 'translateY(-100%)';
+        rNew.style.opacity = '0';
         col.appendChild(rOld);
         col.appendChild(rNew);
-        toActivate.push({ type: 'roll', a: rOld, b: rNew });
+        toActivate.push({ type: 'roll', a: rOld, b: rNew, up: rollUp });
         toCleanup.push({ type: 'settle', col: col, ch: newChar });
       }
       el.appendChild(col);
     }
 
     // 强制 reflow:把刚 append 的初始态(旧字位置/opacity)先提交进渲染树一次——不这样做的话,下面 nextFrame
-    // 里切终态 class 有可能和这个初始态被浏览器合并进同一次样式计算,尤其是初始态类不改变盒子尺寸(这里只有
+    // 里切终态 style 有可能和这个初始态被浏览器合并进同一次样式计算,尤其是初始态不改变盒子尺寸(这里只有
     // transform/opacity)时更容易被合并,过渡因此不触发(round-5 真实浏览器回归的根因)。
     void el.offsetHeight;
     nextFrame(function () {
@@ -326,7 +366,13 @@
       toActivate.forEach(function (item) {
         if (item.type === 'show') item.el.classList.remove('tw-digit-hidden');
         else if (item.type === 'hide') item.el.classList.add('tw-digit-hidden');
-        else { item.a.classList.add('tw-digit-roll-active'); item.b.classList.add('tw-digit-roll-active'); }
+        else if (item.type === 'strip') item.el.style.transform = 'translateY(' + item.y + 'em)';
+        else {
+          item.a.style.transform = item.up ? 'translateY(-100%)' : 'translateY(100%)';
+          item.a.style.opacity = '0';
+          item.b.style.transform = 'translateY(0)';
+          item.b.style.opacity = '1';
+        }
       });
     });
     // 过渡结束后拆掉过渡期间才需要的节点,只留下最终该显示的单个字符节点(避免残留 + textContent 重复计入)。
@@ -489,6 +535,21 @@
       bars.appendChild(b);
     });
 
+    // 柱下日期标签(对齐 app 端 ShareCardView.trendDateLabels):最后一柱是 payload.d(今天),
+    // 其余柱逐日前推,"M/d" 格式;用 UTC 日历计算,避免时区/DST 造成日期偏移(同 app 端注释)。
+    // p.d 不合 "yyyy-MM-dd" 格式时(防御:payload 可能来自手工构造)整行留空,不影响其余渲染。
+    var barDates = document.getElementById('c-bar-dates');
+    var dMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.d);
+    if (dMatch) {
+      var baseMs = Date.UTC(+dMatch[1], +dMatch[2] - 1, +dMatch[3]);
+      for (var bi = 0; bi < p.tr.length; bi++) {
+        var day = new Date(baseMs - (p.tr.length - 1 - bi) * 86400000);
+        var dSpan = document.createElement('span');
+        dSpan.textContent = (day.getUTCMonth() + 1) + '/' + day.getUTCDate();
+        barDates.appendChild(dSpan);
+      }
+    }
+
     var initialTab = (p.h === 't' || p.h === 'w' || p.h === 'm') ? p.h : 't';
     var tabs = document.querySelectorAll('#c-tabs .tw-tab');
     for (var i = 0; i < tabs.length; i++) {
@@ -508,7 +569,7 @@
     var comps = windowComps(p, tab);
     var heroTotal = sum(comps);
     document.getElementById('c-hero-label').textContent = heroLabel(tab);
-    renderHero(fmt(heroTotal), animate);
+    renderHero(fmt(heroTotal), heroTotal, animate);
 
     var minis = document.getElementById('c-minis');
     minis.textContent = '';
