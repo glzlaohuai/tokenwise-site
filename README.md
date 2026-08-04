@@ -4,7 +4,7 @@ Marketing landing page, Privacy Policy, and Support pages for **TokenWise**, a l
 token-usage tracker for AI coding tools (Claude Code / Codex / OpenCode / Gemini)
 that lives in the macOS menu bar.
 
-- **Live:** https://glzlaohuai.github.io/tokenwise-site/
+- **Live:** https://tokenwise.hiimobapps.cn/
 - Privacy Policy — [`privacy.html`](privacy.html)
 - Support / FAQ — [`support.html`](support.html)
 
