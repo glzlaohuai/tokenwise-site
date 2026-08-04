@@ -63,7 +63,9 @@
 .tw-stack span{transition:flex-grow .15s ease-out}
 .tw-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#A0A1A8;margin-top:7px}
 .tw-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:middle}
-.tw-models{margin-top:14px;border-top:1px solid #24252B;padding-top:12px;overflow:hidden;
+/* box-sizing 显式钉死:renderModels 的高度手风琴要求 offsetHeight 读数与回写 style.height 同口径(border-box),
+   不依赖全站 * 规则在场 */
+.tw-models{box-sizing:border-box;margin-top:14px;border-top:1px solid #24252B;padding-top:12px;overflow:hidden;
   transition:height .2s ease-out,margin-top .2s ease-out,padding-top .2s ease-out,border-top-color .2s ease-out}
 .tw-models.tw-collapsed{height:0;margin-top:0;padding-top:0;border-top-color:transparent}
 .tw-models li{display:flex;justify-content:space-between;font-size:11px;color:#A0A1A8;padding:3px 0;list-style:none}
@@ -492,15 +494,20 @@
 
     buildModelRows(ul, models, true);
 
-    // 只为量出"展开态"的目标高度而短暂摘掉/还原 collapsed 类——这两步之间没有让出线程(没有 rAF/setTimeout/
-    // await),浏览器不会为这个中间态单独画一帧,用户看不到闪烁。真正的 class 切换挪到下面 nextFrame 回调里
+    // 量"展开态"自然高:短暂切 height:auto 读 offsetHeight(border-box,与下面回写 style.height 同口径——
+    // .tw-models 已显式 box-sizing:border-box,口径一致是收尾交还 auto 时零跳变的前提)。
+    // 不能读 scrollHeight:它是 padding-box 口径,且会把行入场的 translateY(6px) 视觉溢出算进去——
+    // 旧实现因此把目标高度量高 6px,切 tab 时高度先胀一截、收尾再缩回(用户可辨的抖动)。
+    // 短暂摘掉/还原 collapsed 类与 height:auto 这两组中间态都没有让出线程(没有 rAF/setTimeout/await),
+    // 浏览器不会为它们单独画帧,用户看不到闪烁。真正的 class 切换挪到下面 nextFrame 回调里
     // 跟高度一起翻,确保 margin/padding/border-color 这几条过渡和 height 同一帧起步,不会先动一半再动一半。
     var newHeight;
     if (willCollapse) {
       newHeight = 0;
     } else {
       if (wasCollapsed) wrap.classList.remove('tw-collapsed');
-      newHeight = wrap.scrollHeight;
+      wrap.style.height = 'auto';
+      newHeight = wrap.offsetHeight;
       if (wasCollapsed) wrap.classList.add('tw-collapsed');
     }
 
@@ -519,7 +526,14 @@
 
     window.setTimeout(function () {
       if (token !== modelsToken) return;
+      // 正常时序下 class 翻转与行入场早已被 nextFrame 做过,这里是幂等重放;真正的兜底场景是后台标签页
+      // rAF 停摆而定时器照跑(1s 节流)导致的 nextFrame 迟到——由这里先把终态(收起态 class、行可见)补齐,
+      // 再交还高度并作废世代:迟到的 nextFrame 整体 no-op,高度不会被写死成 px,行也不会永远隐形。
+      wrap.classList.toggle('tw-collapsed', willCollapse);
+      var pendingRows = ul.querySelectorAll('.tw-row-fade:not(.tw-visible)');
+      for (var i = 0; i < pendingRows.length; i++) pendingRows[i].classList.add('tw-visible');
       wrap.style.height = '';   // 交还给 CSS(展开态回 auto;收起态由 .tw-collapsed 的 height:0 接管)
+      modelsToken++;
     }, MODELS_CLEANUP_MS);
   }
 
