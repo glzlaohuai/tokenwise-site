@@ -32,11 +32,12 @@
    时长/缓动对齐 SwiftUI .default 弹簧手感(~0.5s,平滑无回弹)。 */
 .tw-digit{position:relative;display:inline-block;overflow:hidden;height:1.05em;line-height:1.05em;vertical-align:top}
 .tw-digit-glyph{display:block}
-.tw-digit-fade{transition:opacity .5s cubic-bezier(.32,.72,0,1)}
-.tw-digit-fade.tw-digit-hidden{opacity:0}
 .tw-digit-roll-old{position:absolute;left:0;top:0;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1)}
 .tw-digit-roll-new{display:block;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1)}
 .tw-digit-strip{display:block;transition:transform .5s cubic-bezier(.32,.72,0,1)}
+/* 数字位数变化时的列宽收展:变短的多余列在主动画期间同步收成 0 宽(cleanup 删节点时其余数字
+   不再瞬间左跳);变长的新列从 0 宽展开,既有列平滑滑开而非瞬间让位。 */
+.tw-digit-size{transition:width .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1)}
 .tw-attribution{font-size:11px;color:#7C7D85;margin:0}
 .tw-tabs{display:flex;gap:2px;margin-top:14px;padding:2px;background:#101114;border:1px solid #24252B;border-radius:7px}
 .tw-tab{appearance:none;-webkit-appearance:none;flex:1;font:inherit;font-size:11px;font-weight:400;color:#7C7D85;
@@ -68,8 +69,8 @@
 .tw-models li{display:flex;justify-content:space-between;font-size:11px;color:#A0A1A8;padding:3px 0;list-style:none}
 .tw-models li b{color:#E8E8EA}
 .tw-models ul{margin:0;padding:0}
-.tw-row-fade{opacity:0;transition:opacity .15s ease-out}
-.tw-row-fade.tw-visible{opacity:1}
+.tw-row-fade{opacity:0;transform:translateY(6px);transition:opacity .3s cubic-bezier(.32,.72,0,1),transform .3s cubic-bezier(.32,.72,0,1)}
+.tw-row-fade.tw-visible{opacity:1;transform:translateY(0)}
 .share-cta{max-width:420px;margin:0 auto 64px;padding:0 16px;text-align:center}
 .share-cta p{color:var(--muted,#A0A1A8);font-size:14px;margin:0 0 14px}
 #fallback{display:none}
@@ -249,7 +250,8 @@
   //   · 数字→数字:里程表滚动——列内竖排数字条从旧数字滚到新数字、途经全部中间数字(取模 10 环绕,
   //     与 numericText(value:) 的计数语义一致);数值增大向上滚(新数字自下方滚入)、减小向下滚;
   //   · 非数字字符变化(如 k→M):旧字符顺数值变化方向滑出淡出、新字符自另一侧滑入;
-  //   · 长度变化时新增/移除的字符位只做淡入/淡出。
+  //   · 长度变化(位数增减):移除列宽度同步收成 0、新增列从 0 宽展开(各配合淡入淡出),
+  //     其余数字随之平滑滑移——不会在动画收尾删/挂节点时瞬间左跳或右让;
   // 滚动方向由 renderTab 传入的前后数值比较得出;时长/缓动(.5s cubic-bezier(.32,.72,0,1))对齐
   // SwiftUI .default 弹簧手感。reduce-motion 或首次渲染(无旧值可比)时直接整体置换文本,零动画。
   //
@@ -299,20 +301,24 @@
       var col = document.createElement('span');
       col.className = 'tw-digit';
       if (newChar === null) {
-        // 变短:该位只剩旧字符,淡出后整列移除
+        // 变短:多余列在主动画期间宽度同步收成 0(配合淡出)——若仍占满宽度,cleanup 删节点时
+        // 其余数字会瞬间左跳一个字符位(右对齐 diff 下被删的一定是最左列,跳动肉眼可辨)。
+        col.classList.add('tw-digit-size');
         var gOut = document.createElement('span');
-        gOut.className = 'tw-digit-glyph tw-digit-fade';
+        gOut.className = 'tw-digit-glyph';
         gOut.appendChild(document.createTextNode(oldChar));
         col.appendChild(gOut);
-        toActivate.push({ type: 'hide', el: gOut });
+        toActivate.push({ type: 'collapse', col: col });
         toCleanup.push({ type: 'remove', col: col });
       } else if (oldChar === null) {
-        // 变长:该位是新增字符,只做淡入
+        // 变长:新列从 0 宽展开(配合淡入),既有列平滑滑开而非瞬间让位。
+        col.classList.add('tw-digit-size');
         var gIn = document.createElement('span');
-        gIn.className = 'tw-digit-glyph tw-digit-fade tw-digit-hidden';
+        gIn.className = 'tw-digit-glyph';
         gIn.appendChild(document.createTextNode(newChar));
         col.appendChild(gIn);
-        toActivate.push({ type: 'show', el: gIn });
+        toActivate.push({ type: 'expand', col: col });
+        toCleanup.push({ type: 'settleWidth', col: col });
       } else if (oldChar === newChar) {
         // 未变:原样展示,不参与任何过渡
         var gStatic = document.createElement('span');
@@ -357,15 +363,26 @@
       el.appendChild(col);
     }
 
-    // 强制 reflow:把刚 append 的初始态(旧字位置/opacity)先提交进渲染树一次——不这样做的话,下面 nextFrame
-    // 里切终态 style 有可能和这个初始态被浏览器合并进同一次样式计算,尤其是初始态不改变盒子尺寸(这里只有
-    // transform/opacity)时更容易被合并,过渡因此不触发(round-5 真实浏览器回归的根因)。
+    // 列宽收展的起点:先集中读(offsetWidth 会强制同步布局,读写交错会反复 reflow),再集中写。
+    // collapse 先把 auto 宽钉成当前 px 值——内联 width 从 auto 起跳不触发 transition;
+    // expand 记下自然宽后压成 0 宽 + 透明,作为过渡起点。
+    toActivate.forEach(function (item) {
+      if (item.type === 'collapse' || item.type === 'expand') item.w = item.col.offsetWidth;
+    });
+    toActivate.forEach(function (item) {
+      if (item.type === 'collapse') item.col.style.width = item.w + 'px';
+      else if (item.type === 'expand') { item.col.style.width = '0px'; item.col.style.opacity = '0'; }
+    });
+
+    // 强制 reflow:把刚 append/设置的初始态(旧字位置/opacity/列宽)先提交进渲染树一次——不这样做的话,
+    // 下面 nextFrame 里切终态 style 有可能和这个初始态被浏览器合并进同一次样式计算,尤其是初始态不改变
+    // 盒子尺寸(roll/strip 列只有 transform/opacity)时更容易被合并,过渡因此不触发(round-5 真实浏览器回归的根因)。
     void el.offsetHeight;
     nextFrame(function () {
       if (token !== heroToken) return;
       toActivate.forEach(function (item) {
-        if (item.type === 'show') item.el.classList.remove('tw-digit-hidden');
-        else if (item.type === 'hide') item.el.classList.add('tw-digit-hidden');
+        if (item.type === 'collapse') { item.col.style.width = '0px'; item.col.style.opacity = '0'; }
+        else if (item.type === 'expand') { item.col.style.width = item.w + 'px'; item.col.style.opacity = '1'; }
         else if (item.type === 'strip') item.el.style.transform = 'translateY(' + item.y + 'em)';
         else {
           item.a.style.transform = item.up ? 'translateY(-100%)' : 'translateY(100%)';
@@ -381,6 +398,9 @@
       toCleanup.forEach(function (item) {
         if (item.type === 'remove') {
           if (item.col.parentNode) item.col.parentNode.removeChild(item.col);
+        } else if (item.type === 'settleWidth') {
+          item.col.style.width = '';     // 过渡已完成,交还 auto——避免内联 px 在字体/度量变化后失准
+          item.col.style.opacity = '';
         } else {
           while (item.col.firstChild) item.col.removeChild(item.col.firstChild);
           var settled = document.createElement('span');
@@ -435,7 +455,8 @@
   // round-5:模型 Top 列表——不同窗口(t/w/m)模型数不同,切 tab 时整块高度会突变造成页面抖动。
   // 用"读旧高度 → 重建内容 → 读新高度 → 从旧高 px 过渡到新高 px → 收尾交还 auto"的经典 accordion 手法,
   // 空↔非空(原来的 hidden 显隐)统一走同一条路径,用 .tw-collapsed 类表示"收起"态而不是 hidden 属性
-  // (hidden 会变成 display:none,没法参与过渡)。行内容(<li>)本身额外叠一层 opacity 淡入。
+  // (hidden 会变成 display:none,没法参与过渡)。行内容(<li>)额外叠一层逐行交错(45ms 级联)的
+  // 上滑+淡入(.3s,与 hero 同一条弹簧曲线),不再是整块同帧淡入的生硬切换。
   function buildModelRows(ul, models, withFade) {
     ul.textContent = '';
     models.forEach(function (m) {
@@ -490,7 +511,10 @@
       wrap.style.height = newHeight + 'px';
       wrap.classList.toggle('tw-collapsed', willCollapse);
       var rows = ul.querySelectorAll('.tw-row-fade');
-      for (var i = 0; i < rows.length; i++) rows[i].classList.add('tw-visible');
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].style.transitionDelay = (i * 45) + 'ms';   // 逐行交错入场,避免整块同帧浮现的生硬感
+        rows[i].classList.add('tw-visible');
+      }
     });
 
     window.setTimeout(function () {
