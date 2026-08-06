@@ -75,6 +75,23 @@
 .tw-row-fade.tw-visible{opacity:1;transform:translateY(0)}
 .share-cta{max-width:420px;margin:0 auto 64px;padding:0 16px;text-align:center}
 .share-cta p{color:var(--muted,#A0A1A8);font-size:14px;margin:0 0 14px}
+/* 火漆蜡封章(与 app 端 WaxSealBadge 同构:蜡色×multiply+高光 screen;
+   spec TokenWise 仓 2026-08-06-share-card-wax-seal-design §5)。
+   渐进增强:不支持 mask 的老浏览器整体不渲染,绝不能退化成色块方片。 */
+.tw-card{position:relative}
+.tw-seal{display:none}
+@supports ((mask-image:url("")) or (-webkit-mask-image:url(""))){
+  .tw-seal{display:block;position:absolute;top:112px;right:20px;width:72px;height:72px;
+    transform:rotate(7deg);pointer-events:none;isolation:isolate;
+    filter:drop-shadow(3px 5px 3px rgba(0,0,0,.45));
+    --wax:#4d439e /* waxify(7C6CFF) 预算值:旧链接无 ac 时的 violet 默认 */}
+  .tw-seal>*{position:absolute;inset:0;width:100%;height:100%}
+  .tw-seal-tint{background:var(--wax);
+    -webkit-mask-image:url(../assets/wax-multiply.png);mask-image:url(../assets/wax-multiply.png);
+    -webkit-mask-size:100% 100%;mask-size:100% 100%}
+  .tw-seal-mul{mix-blend-mode:multiply}
+  .tw-seal-hl{mix-blend-mode:screen}
+}
 #fallback{display:none}
 @media (prefers-reduced-motion: reduce){
   .tw-stack span{transition:none}
@@ -114,6 +131,11 @@
         <button type="button" class="tw-tab" data-tab="m" role="tab" aria-selected="false">
           <span data-lang-block="en">This Month</span><span data-lang-block="zh">本月</span>
         </button>
+      </div>
+      <div class="tw-seal" id="c-seal" aria-hidden="true">
+        <div class="tw-seal-tint"></div>
+        <img class="tw-seal-mul" src="../assets/wax-multiply.png" alt="" decoding="async">
+        <img class="tw-seal-hl" src="../assets/wax-highlight.png" alt="" decoding="async">
       </div>
       <p class="tw-eyebrow" style="margin-top:16px" id="c-hero-label"></p>
       <div class="tw-hero tw-mono" id="c-hero"></div>
@@ -170,6 +192,34 @@
   var SOURCE_NAMES = { 'claude-code': 'Claude Code', 'codex': 'Codex', 'opencode': 'opencode',
                        'kimi-code': 'Kimi Code', 'gemini': 'Gemini' };
   var zh = function () { return document.documentElement.getAttribute('data-lang') === 'zh'; };
+
+  // 蜡化(与 app 端 WaxColor.waxify 同算法,语义改动必须两端同步):
+  // 保色相;饱和度托底 0.55(近灰 s<0.12 除外);明度压进 [0.30,0.62]。
+  function waxify(hex) {
+    var n = parseInt(hex, 16);
+    var r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var v = mx, s = mx ? (mx - mn) / mx : 0, h = 0;
+    if (mx !== mn) {
+      var d = mx - mn;
+      h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+      h /= 6;
+    }
+    var s2 = s < 0.12 ? s : Math.max(s, 0.55);
+    var v2 = Math.max(Math.min(v, 0.62), 0.30);
+    var i = Math.floor(h * 6), f = h * 6 - i;
+    var p = v2 * (1 - s2), q = v2 * (1 - f * s2), t = v2 * (1 - (1 - f) * s2);
+    var rr, gg, bb;
+    switch (i % 6) {
+      case 0: rr = v2; gg = t; bb = p; break;
+      case 1: rr = q; gg = v2; bb = p; break;
+      case 2: rr = p; gg = v2; bb = t; break;
+      case 3: rr = p; gg = q; bb = v2; break;
+      case 4: rr = t; gg = p; bb = v2; break;
+      default: rr = v2; gg = p; bb = q;
+    }
+    return 'rgb(' + Math.round(rr * 255) + ',' + Math.round(gg * 255) + ',' + Math.round(bb * 255) + ')';
+  }
 
   // app 端 tokenText 同逻辑(B/M/k/原值)
   function fmt(n) {
@@ -553,6 +603,12 @@
 
   function render(p) {
     document.getElementById('card').hidden = false;
+    // 蜡封染色:payload.ac(可选,6-hex)→ 蜡化;缺失/非法回退 violet(与 CSS --wax 默认一致)。
+    var seal = document.getElementById('c-seal');
+    if (seal) {
+      var ac = (typeof p.ac === 'string' && /^[0-9a-fA-F]{6}$/.test(p.ac)) ? p.ac : '7C6CFF';
+      seal.style.setProperty('--wax', waxify(ac));
+    }
     document.getElementById('c-date').textContent = p.d;
     renderAttribution(p);
 
