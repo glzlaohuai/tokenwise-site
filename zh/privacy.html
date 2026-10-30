@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenWise 隐私政策 | 本地 AI 编程用量统计与数据保护</title>
+<meta name="description" content="了解 TokenWise 如何在 Mac 本机读取和统计 AI 编程用量、保护对话数据、管理文件访问授权，以及向你配置的推送渠道发送额度预警。">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://tokenwise.hiimobapps.cn/zh/privacy.html">
+<link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/privacy.html">
+<link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/privacy.html">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<meta name="theme-color" content="#0a0b0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TokenWise">
+<meta property="og:title" content="TokenWise 隐私政策 | 本地 AI 编程用量统计与数据保护">
+<meta property="og:description" content="了解 TokenWise 如何在 Mac 本机读取和统计 AI 编程用量、保护对话数据、管理文件访问授权，以及向你配置的推送渠道发送额度预警。">
+<meta property="og:url" content="https://tokenwise.hiimobapps.cn/zh/privacy.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://tokenwise.hiimobapps.cn/assets/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TokenWise：在 macOS 菜单栏追踪 Claude Code、Codex、OpenCode 和 Gemini 用量">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TokenWise 隐私政策 | 本地 AI 编程用量统计与数据保护">
+<meta name="twitter:description" content="了解 TokenWise 如何在 Mac 本机读取和统计 AI 编程用量、保护对话数据、管理文件访问授权，以及向你配置的推送渠道发送额度预警。">
+<meta name="twitter:image" content="https://tokenwise.hiimobapps.cn/assets/og.png">
+<meta name="twitter:image:alt" content="TokenWise：在 macOS 菜单栏追踪 Claude Code、Codex、OpenCode 和 Gemini 用量">
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://tokenwise.hiimobapps.cn/#website",
+      "name": "TokenWise",
+      "url": "https://tokenwise.hiimobapps.cn/",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://tokenwise.hiimobapps.cn/zh/privacy.html#webpage",
+      "url": "https://tokenwise.hiimobapps.cn/zh/privacy.html",
+      "name": "TokenWise 隐私政策 | 本地 AI 编程用量统计与数据保护",
+      "description": "了解 TokenWise 如何在 Mac 本机读取和统计 AI 编程用量、保护对话数据、管理文件访问授权，以及向你配置的推送渠道发送额度预警。",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@id": "https://tokenwise.hiimobapps.cn/#website"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav class="nav"><div class="container">
+  <a class="brand" href="/zh/"><img src="../assets/icon.png" alt="">TokenWise</a>
+  <div class="nav-links">
+    <a class="hide-sm" href="/zh/#features"><span>功能</span></a>
+    <a class="hide-sm" href="/zh/privacy.html"><span>隐私</span></a>
+    <a class="hide-sm" href="/zh/support.html"><span>支持</span></a>
+    <nav class="langsw" aria-label="Language / 语言"><a class="lang-en" href="/privacy.html" hreflang="en" lang="en" data-set-lang="en">EN</a><a class="lang-zh" href="/zh/privacy.html" hreflang="zh-CN" lang="zh-CN" data-set-lang="zh" aria-current="page">中文</a></nav>
+  </div>
+</div></nav>
+
+<main class="doc">
+
+<div>
+<h1>TokenWise 隐私政策</h1>
+<p class="sub">最后更新：2026-07-16</p>
+<span class="badge">本地处理 · 不收集 · 不上传</span>
+
+<h2>核心承诺</h2>
+<p>TokenWise 是一款在你 Mac 本地运行的用量统计工具。<strong>所有统计都在你的设备本地完成</strong>，我们不收集、不上传、也无法看到你的任何用量数据或对话内容。</p>
+
+<h2>TokenWise 读取什么</h2>
+<p>为统计 token 用量，TokenWise 在你<strong>显式授权</strong>后，读取本地 AI 编程工具写在本机的会话 / 日志文件（Claude Code、Codex、OpenCode、Gemini 等）。读取到的内容仅用于<strong>在本机</strong>计算并展示用量、趋势与对话回看，保存在你设备本地的应用沙盒内。</p>
+
+<h2>网络使用</h2>
+<p>TokenWise 仅在一种情况下使用网络：当你<strong>主动配置了「推送渠道」</strong>时，用量预警会发送到<strong>你自己指定的端点</strong>（如你填写的 Webhook）。该数据直接从你的设备发往你配置的地址，<strong>不经过我们的任何服务器</strong>。若不配置推送渠道，TokenWise 不进行任何网络通信。</p>
+
+<h2>我们不做的事</h2>
+<ul>
+<li>不收集个人信息、用量数据或对话内容</li>
+<li>不含第三方分析、广告或追踪 SDK</li>
+<li>不上传任何数据到开发者服务器（我们没有服务器接收这些数据）</li>
+</ul>
+
+<h2>数据存储与删除</h2>
+<p>统计结果保存在应用沙盒内的本地数据库。卸载 TokenWise 即删除这些本地数据。你原始的会话文件由各 AI 工具自身管理，TokenWise 只读不改。</p>
+
+<h2>联系我们</h2>
+<p>隐私相关问题请联系：<a href="mailto:494763134@qq.com">494763134@qq.com</a></p>
+</div>
+
+</main>
+
+<footer class="footer"><div class="container">
+  <span class="brand">© 2026 hiimobapps</span>
+  <div class="links">
+    <a href="/zh/"><span>首页</span></a>
+    <a href="/zh/support.html"><span>支持</span></a>
+    <a href="mailto:494763134@qq.com">494763134@qq.com</a>
+  </div>
+</div></footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

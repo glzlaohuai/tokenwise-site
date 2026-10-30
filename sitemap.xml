@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://tokenwise.hiimobapps.cn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/" />
+  </url>
+  <url>
+    <loc>https://tokenwise.hiimobapps.cn/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/" />
+  </url>
+  <url>
+    <loc>https://tokenwise.hiimobapps.cn/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/privacy.html" />
+  </url>
+  <url>
+    <loc>https://tokenwise.hiimobapps.cn/zh/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/privacy.html" />
+  </url>
+  <url>
+    <loc>https://tokenwise.hiimobapps.cn/support.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/support.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/support.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/support.html" />
+  </url>
+  <url>
+    <loc>https://tokenwise.hiimobapps.cn/zh/support.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/support.html" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/support.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/support.html" />
+  </url>
+</urlset>
