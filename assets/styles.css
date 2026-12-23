@@ -32,7 +32,8 @@ html[data-lang="zh"] [data-lang-block="en"]{display:none!important}
 
 /* language switcher */
 .langsw{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px}
-.langsw button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;line-height:1;padding:6px 11px;border-radius:999px;cursor:pointer}
+.langsw button,.langsw a{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;line-height:1;padding:6px 11px;border-radius:999px;cursor:pointer}
+.langsw a:focus-visible,.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html[data-lang="en"] .langsw .lang-en,html[data-lang="zh"] .langsw .lang-zh{background:var(--accent-soft);color:#cdd4ff}
 
 /* buttons */
@@ -142,6 +143,6 @@ html[data-lang="zh"] .shot[data-shot="settings"]{background-image:url(zh/setting
 .doc ul{padding-left:20px}.doc li{margin:6px 0;color:#c7ced8}
 
 /* ===== scroll reveal ===== */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+.reveal.js-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.js-reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal.js-reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}

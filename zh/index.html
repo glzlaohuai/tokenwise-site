@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenWise | macOS AI 编程 Token 用量统计</title>
+<meta name="description" content="TokenWise 在 macOS 菜单栏统计 Claude Code、Codex、OpenCode 和 Gemini 的 Token 用量，提供趋势分析、项目与模型占比、对话回看及额度预警。所有统计均在本机完成，用量与对话不上传。">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://tokenwise.hiimobapps.cn/zh/">
+<link rel="alternate" hreflang="en" href="https://tokenwise.hiimobapps.cn/">
+<link rel="alternate" hreflang="zh-CN" href="https://tokenwise.hiimobapps.cn/zh/">
+<link rel="alternate" hreflang="x-default" href="https://tokenwise.hiimobapps.cn/">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<meta name="theme-color" content="#0a0b0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TokenWise">
+<meta property="og:title" content="TokenWise | macOS AI 编程 Token 用量统计">
+<meta property="og:description" content="TokenWise 在 macOS 菜单栏统计 Claude Code、Codex、OpenCode 和 Gemini 的 Token 用量，提供趋势分析、项目与模型占比、对话回看及额度预警。所有统计均在本机完成，用量与对话不上传。">
+<meta property="og:url" content="https://tokenwise.hiimobapps.cn/zh/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://tokenwise.hiimobapps.cn/assets/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TokenWise：在 macOS 菜单栏追踪 Claude Code、Codex、OpenCode 和 Gemini 用量">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TokenWise | macOS AI 编程 Token 用量统计">
+<meta name="twitter:description" content="TokenWise 在 macOS 菜单栏统计 Claude Code、Codex、OpenCode 和 Gemini 的 Token 用量，提供趋势分析、项目与模型占比、对话回看及额度预警。所有统计均在本机完成，用量与对话不上传。">
+<meta name="twitter:image" content="https://tokenwise.hiimobapps.cn/assets/og.png">
+<meta name="twitter:image:alt" content="TokenWise：在 macOS 菜单栏追踪 Claude Code、Codex、OpenCode 和 Gemini 用量">
+<link rel="stylesheet" href="../assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://tokenwise.hiimobapps.cn/#website",
+      "name": "TokenWise",
+      "url": "https://tokenwise.hiimobapps.cn/",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://tokenwise.hiimobapps.cn/zh/#webpage",
+      "url": "https://tokenwise.hiimobapps.cn/zh/",
+      "name": "TokenWise | macOS AI 编程 Token 用量统计",
+      "description": "TokenWise 在 macOS 菜单栏统计 Claude Code、Codex、OpenCode 和 Gemini 的 Token 用量，提供趋势分析、项目与模型占比、对话回看及额度预警。所有统计均在本机完成，用量与对话不上传。",
+      "inLanguage": "zh-CN",
+      "isPartOf": {
+        "@id": "https://tokenwise.hiimobapps.cn/#website"
+      },
+      "about": {
+        "@id": "https://tokenwise.hiimobapps.cn/#app"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://tokenwise.hiimobapps.cn/#app",
+      "name": "TokenWise",
+      "url": "https://tokenwise.hiimobapps.cn/",
+      "operatingSystem": "macOS",
+      "applicationCategory": "DeveloperApplication",
+      "description": "TokenWise 在 macOS 菜单栏统计 Claude Code、Codex、OpenCode 和 Gemini 的 Token 用量，提供趋势分析、项目与模型占比、对话回看及额度预警。所有统计均在本机完成，用量与对话不上传。",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ],
+      "downloadUrl": "https://apps.apple.com/app/tokenwise-ai-usage/id6791952329?mt=12",
+      "image": "https://tokenwise.hiimobapps.cn/assets/icon.png",
+      "screenshot": "https://tokenwise.hiimobapps.cn/assets/zh/analysis.webp",
+      "featureList": [
+        "AI 编程 Token 用量统计",
+        "项目与模型趋势分析",
+        "对话回看与 Markdown 导出",
+        "额度预警",
+        "本地数据处理"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- ===== nav ===== -->
+<nav class="nav"><div class="container">
+  <a class="brand" href="/zh/"><img src="../assets/icon.png" alt="">TokenWise</a>
+  <div class="nav-links">
+    <a class="hide-sm" href="#features"><span>功能</span></a>
+    <a class="hide-sm" href="/zh/privacy.html"><span>隐私</span></a>
+    <a class="hide-sm" href="/zh/support.html"><span>支持</span></a>
+    <nav class="langsw" aria-label="Language / 语言"><a class="lang-en" href="/" hreflang="en" lang="en" data-set-lang="en">EN</a><a class="lang-zh" href="/zh/" hreflang="zh-CN" lang="zh-CN" data-set-lang="zh" aria-current="page">中文</a></nav>
+  </div>
+</div></nav>
+
+<main>
+<!-- ===== hero ===== -->
+<header class="hero">
+  <div class="glow"></div>
+  <div class="container">
+    <p class="eyebrow"><span>菜单栏开发者工具</span></p>
+    <h1>
+
+      <span>AI 编程用量，<br>菜单栏<span class="gradient">一眼</span>掌握。</span>
+    </h1>
+    <p class="sub">
+
+      <span>TokenWise 常驻 macOS 菜单栏，统计 Claude Code、Codex、OpenCode、Gemini 的 token 用量——全部在本机计算，绝不上传。</span>
+    </p>
+    <div class="cta">
+      <a class="btn btn-appstore" href="https://apps.apple.com/cn/app/tokenwise-ai-usage/id6791952329?mt=12">
+        <svg viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.9c.02 2.3 2.02 3.06 2.04 3.07-.02.05-.32 1.1-1.06 2.18-.64.94-1.31 1.87-2.35 1.89-1.03.02-1.36-.61-2.54-.61-1.18 0-1.55.59-2.52.63-1.01.04-1.78-1.01-2.42-1.95-1.32-1.9-2.33-5.38-.97-7.73.67-1.17 1.87-1.91 3.17-1.93.99-.02 1.93.67 2.54.67.6 0 1.75-.83 2.95-.71.5.02 1.91.2 2.81 1.52-.07.05-1.68.98-1.66 2.93M14.44 6.03c.54-.65.9-1.56.8-2.46-.78.03-1.72.52-2.28 1.17-.5.57-.94 1.5-.82 2.38.87.07 1.76-.44 2.3-1.09"></path></svg>
+        <span>在 Mac App Store 下载</span>
+      </a>
+      <a class="btn btn-ghost" href="#features"><span>看看能做什么</span></a>
+    </div>
+  </div>
+  <div class="container">
+    <div class="hero-visual reveal">
+      <div class="shot shot-analysis" data-shot="analysis" role="img" aria-label="TokenWise 用量分析明细窗口"></div>
+      <div class="shot shot-overview" data-shot="overview" role="img" aria-label="TokenWise 菜单栏用量概览"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== sources strip ===== -->
+<section class="sources"><div class="container">
+  <span class="lead"><span>已支持</span></span>
+  <b>Claude Code</b><span class="dot">·</span><b>Codex</b><span class="dot">·</span><b>OpenCode</b><span class="dot">·</span><b>Gemini</b>
+</div></section>
+
+<!-- ===== feature 1: overview ===== -->
+<section class="feature" id="features"><div class="container"><div class="row reveal">
+  <div class="copy">
+    <h2><span>一眼看清 AI 编程用量</span></h2>
+    <p class="lead">
+
+      <span>今日 / 本周 / 本月 token 用量，按来源拆分，用量趋势迷你图和额度进度条——点一下菜单栏就看到，不必开窗、不打断心流。</span>
+    </p>
+    <ul>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Claude Code、Codex、OpenCode、Gemini 汇总一处</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>最近 60 秒的实时 token 速率</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>额度进度条随用量实时推进</span></li>
+    </ul>
+  </div>
+  <div class="figure"><div class="figure--narrow"><div class="shot" data-shot="overview" role="img" aria-label="TokenWise 菜单栏用量概览"></div></div></div>
+</div></div></section>
+
+<!-- ===== feature 2: analysis ===== -->
+<section class="feature rev"><div class="container"><div class="row reveal">
+  <div class="copy">
+    <h2><span>趋势与占比，深度分析</span></h2>
+    <p class="lead">
+
+      <span>打开明细窗口看全貌：随时间的用量趋势，以及按项目、agent、模型拆分的占比——token 花在哪里一清二楚。</span>
+    </p>
+    <ul>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>按项目、来源、日期区间筛选</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>趋势图支持悬停查看细节</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>按项目 / agent / 模型看占比</span></li>
+    </ul>
+  </div>
+  <div class="figure"><div class="shot" data-shot="analysis" role="img" aria-label="TokenWise 用量趋势与占比分析"></div></div>
+</div></div></section>
+
+<!-- ===== feature 3: conversations ===== -->
+<section class="feature"><div class="container"><div class="row reveal">
+  <div class="copy">
+    <h2><span>回看每一次对话</span></h2>
+    <p class="lead">
+
+      <span>每一次会话都能重新打开：Markdown 完整渲染的对话正文，可导出 .md，或一键复制 resume 命令，回到中断处继续。</span>
+    </p>
+    <ul>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Markdown 渲染的对话视图</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>任意对话导出为 Markdown</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>一键复制 resume 命令</span></li>
+    </ul>
+  </div>
+  <div class="figure"><div class="shot" data-shot="conversations" role="img" aria-label="TokenWise 对话回看与 Markdown 导出"></div></div>
+</div></div></section>
+
+<!-- ===== feature 4: customize ===== -->
+<section class="feature rev"><div class="container"><div class="row reveal">
+  <div class="copy">
+    <h2><span>菜单栏，随你定制</span></h2>
+    <p class="lead">
+
+      <span>自定义菜单栏显示内容，深色 / 浅色 / 跟随系统随意切换，中英双语，支持开机自启——不需要时安静待命。</span>
+    </p>
+    <ul>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>菜单栏可显示今日 token、最紧额度 %、实时速率</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>深色 / 浅色 / 跟随系统</span></li>
+      <li><svg viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>中英双语，开机自启</span></li>
+    </ul>
+  </div>
+  <div class="figure"><div class="shot" data-shot="settings" role="img" aria-label="TokenWise 菜单栏与外观设置"></div></div>
+</div></div></section>
+
+<!-- ===== privacy band ===== -->
+<section class="privacy"><div class="container"><div class="card reveal">
+  <svg class="lock" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg>
+  <h2><span>隐私优先，数据不出本机</span></h2>
+  <p>
+
+    <span>TokenWise 读取 AI 工具本就写在本机的会话文件，并在你的 Mac 上完成全部计算。你的用量与对话绝不上传到我们的服务器——事实上，我们根本没有能接收它们的服务器。</span>
+  </p>
+  <p>
+
+    <span>网络仅用于你自己配置的推送渠道。</span>
+  </p>
+  <div>
+    <span class="pill"><span>App 隐私标签：不收集数据</span></span>
+    <span class="pill"><span>沙盒运行</span></span>
+  </div>
+  <a class="more-link" href="/zh/privacy.html"><span>查看隐私政策 →</span></a>
+</div></div></section>
+
+<!-- ===== more features grid ===== -->
+<section class="more"><div class="container">
+  <h2 class="reveal"><span>还有这些</span></h2>
+  <div class="grid reveal">
+    <div class="card">
+      <svg class="ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"></path><path d="M10.4 20a1.8 1.8 0 0 0 3.2 0"></path></svg>
+      <h3><span>额度与预警</span></h3>
+      <p><span>为项目或全局设置每日 token 上限，接近或超限及时提醒。</span></p>
+    </div>
+    <div class="card">
+      <svg class="ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-8-8-4L21 3z"></path></svg>
+      <h3><span>推送渠道</span></h3>
+      <p><span>把预警推送到你自己配置的 webhook 或渠道，直接从本机发出。</span></p>
+    </div>
+    <div class="card">
+      <svg class="ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"></path></svg>
+      <h3><span>中英双语</span></h3>
+      <p><span>完整的英文与简体中文界面。</span></p>
+    </div>
+    <div class="card">
+      <svg class="ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none"></path></svg>
+      <h3><span>深色浅色</span></h3>
+      <p><span>深浅色皆宜，也可跟随系统。</span></p>
+    </div>
+    <div class="card">
+      <svg class="ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v9"></path><path d="M6.6 6.6a8 8 0 1 0 10.8 0"></path></svg>
+      <h3><span>开机自启</span></h3>
+      <p><span>登录即常驻菜单栏，随时待命。</span></p>
+    </div>
+    <div class="card">
+      <svg class="ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"></path></svg>
+      <h3><span>沙盒安全</span></h3>
+      <p><span>沙盒运行，文件访问仅限你显式授权之处。</span></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== final cta ===== -->
+<section class="final"><div class="container reveal">
+  <h2><span>把 token 用量，握在手里。</span></h2>
+  <a class="btn btn-appstore" href="https://apps.apple.com/cn/app/tokenwise-ai-usage/id6791952329?mt=12">
+    <svg viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.9c.02 2.3 2.02 3.06 2.04 3.07-.02.05-.32 1.1-1.06 2.18-.64.94-1.31 1.87-2.35 1.89-1.03.02-1.36-.61-2.54-.61-1.18 0-1.55.59-2.52.63-1.01.04-1.78-1.01-2.42-1.95-1.32-1.9-2.33-5.38-.97-7.73.67-1.17 1.87-1.91 3.17-1.93.99-.02 1.93.67 2.54.67.6 0 1.75-.83 2.95-.71.5.02 1.91.2 2.81 1.52-.07.05-1.68.98-1.66 2.93M14.44 6.03c.54-.65.9-1.56.8-2.46-.78.03-1.72.52-2.28 1.17-.5.57-.94 1.5-.82 2.38.87.07 1.76-.44 2.3-1.09"></path></svg>
+    <span>在 Mac App Store 下载</span>
+  </a>
+</div></section>
+
+</main>
+
+<!-- ===== footer ===== -->
+<footer class="footer"><div class="container">
+  <span class="brand">© 2026 hiimobapps</span>
+  <div class="links">
+    <a href="/zh/privacy.html"><span>隐私</span></a>
+    <a href="/zh/support.html"><span>支持</span></a>
+    <a href="mailto:494763134@qq.com">494763134@qq.com</a>
+  </div>
+</div></footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>
